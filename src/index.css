@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -45,6 +45,13 @@
     --chart-blue: 210 80% 55%;
     --chart-purple: 270 60% 60%;
     --glass-border: 213 20% 20%;
+
+    --gain: 152 72% 42%;
+    --gain-foreground: 0 0% 100%;
+    --loss: 0 74% 52%;
+    --loss-foreground: 0 0% 100%;
+    --warn: 38 94% 52%;
+    --warn-foreground: 0 0% 0%;
 
     --sidebar-background: 213 27% 7%;
     --sidebar-foreground: 210 20% 90%;
@@ -129,5 +136,36 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  .font-mono-data {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .gradient-mesh {
+    background: 
+      radial-gradient(ellipse at 15% 40%, hsl(145 100% 39% / 0.09) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 15%, hsl(152 72% 42% / 0.05) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 85%, hsl(270 60% 60% / 0.04) 0%, transparent 55%);
+  }
+
+  .text-gradient-primary {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(145 100% 55%), hsl(145 100% 39%));
+  }
+
+  .metric-grid {
+    @apply grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3;
+  }
+
+  .metric-bar {
+    @apply h-1.5 rounded-full bg-secondary overflow-hidden;
+  }
+  .metric-bar-fill {
+    @apply h-full rounded-full transition-all duration-700;
+  }
+
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
   }
 }
