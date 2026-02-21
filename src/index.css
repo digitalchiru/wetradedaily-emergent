@@ -41,6 +41,11 @@
     --neutral: 210 13% 54%;
     --warning: 38 90% 55%;
 
+    --chart-yellow: 45 93% 58%;
+    --chart-blue: 210 80% 55%;
+    --chart-purple: 270 60% 60%;
+    --glass-border: 213 20% 20%;
+
     --sidebar-background: 213 27% 7%;
     --sidebar-foreground: 210 20% 90%;
     --sidebar-primary: 145 100% 39%;
@@ -65,7 +70,19 @@
 
 @layer utilities {
   .glass-card {
-    @apply bg-card/80 backdrop-blur-xl border border-border/50 rounded-xl;
+    @apply bg-card/60 backdrop-blur-xl border border-glass-border rounded-[14px];
+    box-shadow: 0 4px 24px hsl(0 0% 0% / 0.32), 0 1px 4px hsl(0 0% 0% / 0.18);
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-300;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-card-hover:hover {
+    box-shadow: 0 0 20px hsl(145 100% 39% / 0.08), 0 8px 32px hsl(0 0% 0% / 0.3);
+    border-color: hsl(145 100% 39% / 0.2);
   }
 
   .glow-green {
@@ -86,6 +103,24 @@
       linear-gradient(hsl(213 20% 12% / 0.5) 1px, transparent 1px),
       linear-gradient(90deg, hsl(213 20% 12% / 0.5) 1px, transparent 1px);
     background-size: 60px 60px;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(213 20% 20%) transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(213 20% 20%);
+    border-radius: 10px;
   }
 
   .no-scrollbar {
