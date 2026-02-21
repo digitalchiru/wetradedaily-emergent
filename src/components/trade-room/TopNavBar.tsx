@@ -23,28 +23,28 @@ const TopNavBar = () => {
   const location = useLocation();
 
   return (
-    <div className="flex items-center border-b border-border bg-card/80 backdrop-blur-sm px-2 h-11 shrink-0">
+    <div className="flex items-center bg-background/90 backdrop-blur-md px-2 h-10 shrink-0 shadow-[0_1px_3px_0_hsl(0_0%_0%/0.2)]">
       {/* Hamburger menu */}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground">
             <Menu className="h-4 w-4" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-[260px] bg-card p-0">
+        <SheetContent side="left" className="w-[240px] bg-card border-border p-0">
           <SheetHeader className="p-4 border-b border-border">
-            <SheetTitle className="flex items-center gap-2 text-base">
-              <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-xs">W</span>
+            <SheetTitle className="flex items-center gap-2 text-sm">
+              <div className="w-6 h-6 rounded bg-primary flex items-center justify-center">
+                <span className="text-primary-foreground font-bold text-[10px]">W</span>
               </div>
               WeTradeDaily
             </SheetTitle>
           </SheetHeader>
-          <nav className="p-3 space-y-1">
+          <nav className="p-2 space-y-0.5">
             <Link
               to="/"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+              className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-colors"
             >
               <Home className="h-4 w-4" />
               Home
@@ -56,10 +56,10 @@ const TopNavBar = () => {
                   key={item.path}
                   to={item.path}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                  className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
                     isActive
                       ? "bg-primary/10 text-primary font-medium"
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
                   }`}
                 >
                   <item.icon className="h-4 w-4" />
@@ -71,34 +71,33 @@ const TopNavBar = () => {
         </SheetContent>
       </Sheet>
 
-      {/* Desktop nav tabs */}
-      <div className="flex items-center gap-1 ml-2 overflow-x-auto no-scrollbar">
+      {/* Compact nav pills */}
+      <div className="flex items-center gap-0.5 ml-1.5 overflow-x-auto no-scrollbar">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
           return (
             <Link
               key={item.path}
               to={item.path}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-all ${
                 isActive
-                  ? "bg-primary/15 text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                  ? "bg-primary/15 text-primary shadow-[0_0_8px_hsl(145_100%_39%/0.15)]"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
               }`}
             >
-              <item.icon className="h-3.5 w-3.5" />
+              <item.icon className="h-3 w-3" />
               {item.label}
             </Link>
           );
         })}
       </div>
 
-      {/* Logo right side */}
-      <div className="ml-auto flex items-center gap-2 shrink-0">
+      {/* Logo */}
+      <div className="ml-auto shrink-0">
         <Link to="/" className="flex items-center gap-1.5">
-          <div className="w-6 h-6 rounded bg-primary flex items-center justify-center">
-            <span className="text-primary-foreground font-bold text-[10px]">W</span>
+          <div className="w-5 h-5 rounded bg-primary flex items-center justify-center">
+            <span className="text-primary-foreground font-bold text-[9px]">W</span>
           </div>
-          <span className="hidden sm:inline text-xs font-semibold text-foreground">WeTradeDaily</span>
         </Link>
       </div>
     </div>
