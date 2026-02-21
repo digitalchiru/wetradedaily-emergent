@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 const plans = [
   {
     name: "1-Month Access",
-    price: "$1,499",
+    price: "₹1,24,999",
     features: ["Trade Room", "Broker X-Ray", "Strategy Vault", "Performance Lab", "Learning Hub", "AI Reports"],
     cta: "Start 1-Month Access",
     highlight: false,
   },
   {
     name: "3-Month Access",
-    price: "$2,999",
+    price: "₹2,49,999",
     features: ["Everything Included", "Lower Effective Monthly Cost", "Priority Algorithm Review"],
     cta: "Start 3-Month Access",
     highlight: true,
@@ -47,7 +47,7 @@ export function PricingSection() {
             >
               <h3 className="text-lg font-semibold text-muted-foreground">{plan.name}</h3>
               <div className="mt-4 mb-6">
-                <span className="text-5xl font-bold text-foreground">{plan.price}</span>
+                <span className="text-4xl sm:text-5xl font-bold text-foreground">{plan.price}</span>
               </div>
 
               <ul className="space-y-3 mb-8 flex-1">

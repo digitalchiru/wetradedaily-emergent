@@ -24,7 +24,7 @@ export function Navbar() {
 
           <div className="hidden md:flex items-center gap-4">
             <Link to="/auth" className="text-muted-foreground hover:text-foreground transition-colors text-sm font-medium">Login</Link>
-            <Link to="/trade-room">
+            <Link to="/auth">
               <Button className="bg-primary text-primary-foreground hover:bg-primary/90 glow-green text-sm font-semibold px-5">
                 Live Terminal
               </Button>
@@ -42,7 +42,7 @@ export function Navbar() {
           <a href="#features" className="block text-muted-foreground hover:text-foreground text-sm" onClick={() => setMobileOpen(false)}>Features</a>
           <a href="#pricing" className="block text-muted-foreground hover:text-foreground text-sm" onClick={() => setMobileOpen(false)}>Pricing</a>
           <Link to="/auth" className="block text-muted-foreground hover:text-foreground text-sm" onClick={() => setMobileOpen(false)}>Login</Link>
-          <Link to="/trade-room" onClick={() => setMobileOpen(false)}>
+          <Link to="/auth" onClick={() => setMobileOpen(false)}>
             <Button className="w-full bg-primary text-primary-foreground text-sm font-semibold mt-2">Live Terminal</Button>
           </Link>
         </div>
