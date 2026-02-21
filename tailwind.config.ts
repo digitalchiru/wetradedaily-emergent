@@ -54,6 +54,10 @@ export default {
         bearish: "hsl(var(--bearish))",
         neutral: "hsl(var(--neutral))",
         warning: "hsl(var(--warning))",
+        "chart-yellow": "hsl(var(--chart-yellow))",
+        "chart-blue": "hsl(var(--chart-blue))",
+        "chart-purple": "hsl(var(--chart-purple))",
+        "glass-border": "hsl(var(--glass-border))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
