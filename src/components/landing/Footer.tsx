@@ -4,10 +4,11 @@ const columns = [
   {
     title: "Platform",
     links: [
-      { label: "Trade Room", to: "#features" },
-      { label: "Broker X-Ray", to: "#features" },
-      { label: "Strategy Vault", to: "#features" },
-      { label: "Performance Lab", to: "#features" },
+      { label: "Trade Room", to: "/trade-room" },
+      { label: "Broker X-Ray", to: "/broker-xray" },
+      { label: "Strategy Vault", to: "/strategy-wall" },
+      { label: "Performance Lab", to: "/performance-lab" },
+      { label: "Learning Hub", to: "/learning-hub" },
     ],
   },
   {
@@ -29,7 +30,7 @@ const columns = [
     title: "Support",
     links: [
       { label: "Contact Us", to: "#" },
-      { label: "FAQ", to: "#" },
+      { label: "FAQ", to: "#faq" },
     ],
   },
 ];
@@ -45,9 +46,15 @@ export function Footer() {
               <ul className="space-y-2">
                 {col.links.map((link) => (
                   <li key={link.label}>
-                    <Link to={link.to} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                      {link.label}
-                    </Link>
+                    {link.to.startsWith("#") ? (
+                      <a href={link.to} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link to={link.to} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -20,7 +20,7 @@ export function CTASection() {
             Join thousands of traders who replaced guesswork with institutional-grade execution tools.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/trade-room">
+            <Link to="/auth">
               <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-green font-semibold text-base px-8 py-6">
                 Open Live Terminal <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
