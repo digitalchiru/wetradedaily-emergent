@@ -8,6 +8,7 @@ import TradeRoom from "./pages/TradeRoom";
 import BrokerXray from "./pages/BrokerXray";
 import StrategyWall from "./pages/StrategyWall";
 import PerformanceLab from "./pages/PerformanceLab";
+import LearningHub from "./pages/LearningHub";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +25,7 @@ const App = () => (
           <Route path="/broker-xray" element={<BrokerXray />} />
           <Route path="/strategy-wall" element={<StrategyWall />} />
           <Route path="/performance-lab" element={<PerformanceLab />} />
+          <Route path="/learning-hub" element={<LearningHub />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
