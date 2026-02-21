@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, Home, BarChart3, Search, Layers, FlaskConical } from "lucide-react";
+import { Menu, Home, BarChart3, Search, Layers, FlaskConical, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -15,6 +15,7 @@ const navItems = [
   { label: "Broker X-Ray", path: "/broker-xray", icon: Search },
   { label: "Strategy Wall", path: "/strategy-wall", icon: Layers },
   { label: "Performance Lab", path: "/performance-lab", icon: FlaskConical },
+  { label: "Learning Hub", path: "/learning-hub", icon: GraduationCap },
 ];
 
 const TopNavBar = () => {
