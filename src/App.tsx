@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
+import Auth from "./pages/Auth";
 import TradeRoom from "./pages/TradeRoom";
 import BrokerXray from "./pages/BrokerXray";
 import StrategyWall from "./pages/StrategyWall";
@@ -24,6 +25,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/auth" element={<Auth />} />
           <Route path="/trade-room" element={<TradeRoom />} />
           <Route path="/broker-xray" element={<BrokerXray />} />
           <Route path="/strategy-wall" element={<StrategyWall />} />

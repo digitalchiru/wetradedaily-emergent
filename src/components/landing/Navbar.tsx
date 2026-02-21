@@ -23,10 +23,12 @@ export function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center gap-4">
-            <Link to="/login" className="text-muted-foreground hover:text-foreground transition-colors text-sm font-medium">Login</Link>
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 glow-green text-sm font-semibold px-5">
-              Open App
-            </Button>
+            <Link to="/auth" className="text-muted-foreground hover:text-foreground transition-colors text-sm font-medium">Login</Link>
+            <Link to="/trade-room">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 glow-green text-sm font-semibold px-5">
+                Live Terminal
+              </Button>
+            </Link>
           </div>
 
           <button className="md:hidden text-foreground" onClick={() => setMobileOpen(!mobileOpen)}>
@@ -39,8 +41,10 @@ export function Navbar() {
         <div className="md:hidden bg-card border-t border-border/50 px-4 py-4 space-y-3">
           <a href="#features" className="block text-muted-foreground hover:text-foreground text-sm" onClick={() => setMobileOpen(false)}>Features</a>
           <a href="#pricing" className="block text-muted-foreground hover:text-foreground text-sm" onClick={() => setMobileOpen(false)}>Pricing</a>
-          <Link to="/login" className="block text-muted-foreground hover:text-foreground text-sm" onClick={() => setMobileOpen(false)}>Login</Link>
-          <Button className="w-full bg-primary text-primary-foreground text-sm font-semibold mt-2">🚀 Open Live Terminal</Button>
+          <Link to="/auth" className="block text-muted-foreground hover:text-foreground text-sm" onClick={() => setMobileOpen(false)}>Login</Link>
+          <Link to="/trade-room" onClick={() => setMobileOpen(false)}>
+            <Button className="w-full bg-primary text-primary-foreground text-sm font-semibold mt-2">Live Terminal</Button>
+          </Link>
         </div>
       )}
     </nav>

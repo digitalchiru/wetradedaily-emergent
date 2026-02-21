@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import dashboardMockup from "@/assets/dashboard-mockup.png";
 
 export function HeroSection() {
@@ -25,12 +27,16 @@ export function HeroSection() {
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-4">
-            <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-green font-semibold text-base px-8 py-6">
-              🚀 Live Terminal
-            </Button>
-            <Button size="lg" variant="outline" className="border-border text-foreground hover:bg-secondary font-semibold text-base px-8 py-6">
-              Get Access — $1,499
-            </Button>
+            <Link to="/trade-room">
+              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-green font-semibold text-base px-8 py-6">
+                Live Terminal <ArrowRight className="w-4 h-4 ml-1" />
+              </Button>
+            </Link>
+            <Link to="#pricing">
+              <Button size="lg" variant="outline" className="border-border text-foreground hover:bg-secondary font-semibold text-base px-8 py-6">
+                Get Access — $1,499
+              </Button>
+            </Link>
           </div>
 
           <p className="mt-6 text-sm text-muted-foreground">
