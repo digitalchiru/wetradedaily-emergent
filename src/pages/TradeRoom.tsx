@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TopNavBar from "@/components/trade-room/TopNavBar";
 import TickerBar from "@/components/trade-room/TickerBar";
 import WatchlistSidebar from "@/components/trade-room/WatchlistSidebar";
 import ChartArea from "@/components/trade-room/ChartArea";
@@ -12,6 +13,7 @@ const TradeRoom = () => {
 
   return (
     <div className="flex h-screen flex-col bg-background">
+      <TopNavBar />
       <TickerBar />
 
       {/* Mobile/Tablet: SMC context badges bar */}

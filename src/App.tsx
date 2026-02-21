@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import TradeRoom from "./pages/TradeRoom";
+import BrokerXray from "./pages/BrokerXray";
+import StrategyWall from "./pages/StrategyWall";
+import PerformanceLab from "./pages/PerformanceLab";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -18,6 +21,9 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/trade-room" element={<TradeRoom />} />
+          <Route path="/broker-xray" element={<BrokerXray />} />
+          <Route path="/strategy-wall" element={<StrategyWall />} />
+          <Route path="/performance-lab" element={<PerformanceLab />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
