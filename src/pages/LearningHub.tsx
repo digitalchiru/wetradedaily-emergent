@@ -1,9 +1,7 @@
-import TopNavBar from "@/components/trade-room/TopNavBar";
 import TickerBar from "@/components/trade-room/TickerBar";
 
 const LearningHub = () => (
   <div className="flex h-screen flex-col bg-background">
-    <TopNavBar />
     <TickerBar />
     <div className="flex-1 flex items-center justify-center">
       <div className="text-center space-y-3">
