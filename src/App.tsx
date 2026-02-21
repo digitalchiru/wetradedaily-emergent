@@ -7,6 +7,9 @@ import Index from "./pages/Index";
 import TradeRoom from "./pages/TradeRoom";
 import BrokerXray from "./pages/BrokerXray";
 import StrategyWall from "./pages/StrategyWall";
+import StrategyDetail from "./pages/StrategyDetail";
+import StrategyCompare from "./pages/StrategyCompare";
+import StrategyLicenses from "./pages/StrategyLicenses";
 import PerformanceLab from "./pages/PerformanceLab";
 import LearningHub from "./pages/LearningHub";
 import NotFound from "./pages/NotFound";
@@ -24,6 +27,9 @@ const App = () => (
           <Route path="/trade-room" element={<TradeRoom />} />
           <Route path="/broker-xray" element={<BrokerXray />} />
           <Route path="/strategy-wall" element={<StrategyWall />} />
+          <Route path="/strategy-wall/:id" element={<StrategyDetail />} />
+          <Route path="/strategy-wall/compare" element={<StrategyCompare />} />
+          <Route path="/strategy-wall/licenses" element={<StrategyLicenses />} />
           <Route path="/performance-lab" element={<PerformanceLab />} />
           <Route path="/learning-hub" element={<LearningHub />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
