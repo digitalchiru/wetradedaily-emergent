@@ -7,6 +7,12 @@ export interface LearningModule {
   progress?: number;
 }
 
+export interface ModuleVideo {
+  id: number;
+  title: string;
+  duration: string;
+}
+
 export const learningModules: LearningModule[] = [
   { id: 1, title: "Market Structure Foundations", duration: "24 min", completed: true, lessons: 5 },
   { id: 2, title: "Break of Structure & MSS", duration: "32 min", completed: true, lessons: 6 },
@@ -19,6 +25,28 @@ export const learningModules: LearningModule[] = [
   { id: 9, title: "Execution Psychology", duration: "26 min", completed: false, lessons: 5, progress: 0 },
   { id: 10, title: "Advanced Trade Planning", duration: "38 min", completed: false, lessons: 7, progress: 0 },
 ];
+
+const VIDEO_TITLES: Record<number, string[]> = {
+  1: ["What is Market Structure?", "Swing Highs & Lows", "Trend Identification", "HTF vs LTF Structure", "Putting It Together"],
+  2: ["Break of Structure (BOS)", "Market Structure Shift", "BOS vs MSS Difference", "Real Chart Examples", "Entry Confirmation", "Multi-TF Analysis"],
+  3: ["What is Liquidity?", "Buy-Side Liquidity", "Sell-Side Liquidity", "Liquidity Sweeps", "Inducement Zones", "Stop Hunts Explained", "Liquidity & SMC Flow"],
+  4: ["Order Block Basics", "Bullish Order Blocks", "Bearish Order Blocks", "Mitigation & Refinement", "OB + FVG Confluence", "Breaker Blocks", "Institutional OB Logic", "Advanced OB Entries"],
+  5: ["Fair Value Gap Intro", "Bullish FVG", "Bearish FVG", "FVG as Entry Model"],
+  6: ["Premium vs Discount", "Equilibrium Zone", "Optimal Entry Zones"],
+  7: ["Session Theory", "Asia Session", "London Session", "NY Session", "Session Overlaps", "Killzones", "Liquidity per Session", "Session Bias", "Combining Sessions"],
+  8: ["Risk 101", "Position Sizing", "R:R Ratios", "Max Drawdown Rules", "Prop Firm Risk", "Capital Preservation"],
+  9: ["Trading Psychology", "Emotional Triggers", "Discipline Framework", "Revenge Trading", "Performance Mindset"],
+  10: ["Trade Plan Blueprint", "Pre-Market Routine", "Journaling Framework", "Weekly Reviews", "Monthly Goal Setting", "Adapting Your Plan", "Long-Term Growth"],
+};
+
+const VIDEO_DURATIONS = ["4:32", "6:18", "8:24", "5:47", "11:10", "7:33", "9:45", "3:56", "10:22"];
+
+export const getModuleVideos = (moduleId: number, lessonCount: number): ModuleVideo[] =>
+  Array.from({ length: lessonCount }, (_, i) => ({
+    id: i + 1,
+    title: VIDEO_TITLES[moduleId]?.[i] ?? `Lesson ${i + 1}`,
+    duration: VIDEO_DURATIONS[i % VIDEO_DURATIONS.length],
+  }));
 
 export const modalContent: Record<string, { title: string; body: string[] }> = {
   Notes: {
