@@ -308,12 +308,10 @@ const LearningHub = () => {
                 </div>
 
                 {/* Content action cards */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
+                <div className="grid grid-cols-2 gap-2 md:gap-3">
                   {[
                     { icon: BookOpen, label: "Notes", desc: "Key concepts" },
                     { icon: FileText, label: "Takeaways", desc: "Summary" },
-                    { icon: HelpCircle, label: "Quiz", desc: "Test knowledge" },
-                    { icon: Play, label: "Apply on Chart", desc: "Practice mode" },
                   ].map(({ icon: Icon, label, desc }) => (
                     <button
                       key={label}
