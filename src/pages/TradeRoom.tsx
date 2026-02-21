@@ -17,16 +17,16 @@ const TradeRoom = () => {
       <TickerBar />
 
       {/* Mobile/Tablet: SMC context badges bar */}
-      <div className="flex xl:hidden items-center gap-2 overflow-x-auto border-b border-border px-3 py-1.5 no-scrollbar">
+      <div className="flex xl:hidden items-center gap-2 overflow-x-auto border-b border-border/40 px-3 py-1.5 no-scrollbar">
         <span className="text-xs font-bold text-foreground shrink-0">{selectedAsset}</span>
         {smcContextBadges.map((b) => (
           <span
             key={b.label}
-            className={`shrink-0 text-[10px] ${
+            className={`shrink-0 text-[10px] px-2 py-0.5 rounded-md bg-secondary/40 border border-border/30 ${
               b.color === "bullish" ? "text-bullish" : b.color === "warning" ? "text-warning" : "text-muted-foreground"
             }`}
           >
-            <span className="text-muted-foreground">{b.label}</span>{" "}
+            <span className="text-muted-foreground/70">{b.label}</span>{" "}
             <span className="font-medium">{b.value}</span>
           </span>
         ))}

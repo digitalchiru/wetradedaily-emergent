@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { timeframes, smcContextBadges } from "@/data/tradeRoomData";
 
 interface Props {
@@ -10,7 +9,7 @@ interface Props {
 
 const ChartArea = ({ symbol, timeframe, onTimeframeChange }: Props) => {
   const tvSymbol = `BINANCE:${symbol}`;
-  const tvUrl = `https://www.tradingview.com/widgetembed/?symbol=${tvSymbol}&interval=${timeframe === "1D" ? "D" : timeframe.replace("m", "").replace("H", "60")}&theme=dark&style=1&locale=en&toolbar_bg=%23000000&enable_publishing=false&hide_top_toolbar=false&hide_side_toolbar=false&allow_symbol_change=false&withdateranges=true`;
+  const tvUrl = `https://www.tradingview.com/widgetembed/?symbol=${tvSymbol}&interval=${timeframe === "1D" ? "D" : timeframe.replace("m", "").replace("H", "60")}&theme=dark&style=1&locale=en&toolbar_bg=%23000000&enable_publishing=false&hide_top_toolbar=true&hide_side_toolbar=true&allow_symbol_change=false&withdateranges=false&hide_legend=true&save_image=false&studies=[]`;
 
   return (
     <div className="flex h-full flex-col">
@@ -32,15 +31,15 @@ const ChartArea = ({ symbol, timeframe, onTimeframeChange }: Props) => {
         </div>
         <div className="ml-auto flex gap-1.5">
           {smcContextBadges.map((b) => (
-            <Badge
+            <span
               key={b.label}
-              variant="secondary"
-              className={`text-[10px] px-1.5 py-0 ${
-                b.color === "bullish" ? "text-bullish" : b.color === "warning" ? "text-warning" : "text-neutral"
+              className={`text-[10px] px-2 py-0.5 rounded-md bg-secondary/40 border border-border/30 ${
+                b.color === "bullish" ? "text-bullish" : b.color === "warning" ? "text-warning" : "text-muted-foreground"
               }`}
             >
-              {b.label}: {b.value}
-            </Badge>
+              <span className="text-muted-foreground/70">{b.label}</span>{" "}
+              <span className="font-medium">{b.value}</span>
+            </span>
           ))}
         </div>
       </div>
