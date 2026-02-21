@@ -87,4 +87,12 @@
       linear-gradient(90deg, hsl(213 20% 12% / 0.5) 1px, transparent 1px);
     background-size: 60px 60px;
   }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
