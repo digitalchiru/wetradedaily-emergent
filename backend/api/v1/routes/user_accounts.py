@@ -15,7 +15,7 @@ from api.v1.models.user_accounts import (
     TradeRecord, TradingActivityStats, BehaviorSnapshot,
     DateRangeFilter, AccountDataResponse
 )
-from db.mongodb import get_database
+from core.database import get_database
 
 logger = logging.getLogger(__name__)
 
