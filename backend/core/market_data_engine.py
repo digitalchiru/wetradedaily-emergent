@@ -563,28 +563,37 @@ class MarketDataEngine:
             self.redis = redis.from_url(self.redis_url)
             logger.info("Connected to Redis")
             
-            # Initialize Binance
-            self.binance = BinanceProvider(
-                on_candle=self._on_candle,
-                on_tick=self._on_tick
-            )
-            await self.binance.connect()
-            
-            # Initialize Twelve Data (if API key provided)
-            if self.twelve_data_key:
-                self.twelve_data = TwelveDataProvider(
-                    api_key=self.twelve_data_key,
+            # Initialize Binance (may fail in some regions)
+            try:
+                self.binance = BinanceProvider(
                     on_candle=self._on_candle,
                     on_tick=self._on_tick
                 )
-                await self.twelve_data.connect()
+                await self.binance.connect()
+            except Exception as e:
+                logger.warning(f"Binance connection failed (region restricted?): {e}")
+                self.binance = None
+            
+            # Initialize Twelve Data (if API key provided)
+            if self.twelve_data_key:
+                try:
+                    self.twelve_data = TwelveDataProvider(
+                        api_key=self.twelve_data_key,
+                        on_candle=self._on_candle,
+                        on_tick=self._on_tick
+                    )
+                    await self.twelve_data.connect()
+                except Exception as e:
+                    logger.warning(f"Twelve Data connection failed: {e}")
+                    self.twelve_data = None
             
             self._running = True
             logger.info("Market Data Engine started")
             
         except Exception as e:
             logger.error(f"Failed to start Market Data Engine: {e}")
-            raise
+            # Don't raise - allow server to start without market data
+            self._running = False
     
     async def stop(self):
         """Stop the market data engine"""
