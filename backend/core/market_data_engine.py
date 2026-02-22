@@ -12,7 +12,7 @@ from typing import Dict, List, Optional, Set, Callable
 from dataclasses import dataclass, asdict
 from enum import Enum
 import websockets
-import aioredis
+import redis.asyncio as redis
 from binance import AsyncClient, BinanceSocketManager
 
 logger = logging.getLogger(__name__)
