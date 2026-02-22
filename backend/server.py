@@ -50,9 +50,12 @@ async def lifespan(app: FastAPI):
     # Start market data engine
     try:
         from core.market_data_engine import MarketDataEngine
+        import os
+        twelve_data_key = os.environ.get("TWELVE_DATA_API_KEY", "")
+        
         market_engine = MarketDataEngine(
             redis_url="redis://localhost",
-            twelve_data_key=""  # Add your Twelve Data API key here
+            twelve_data_key=twelve_data_key
         )
         await market_engine.start()
         logger.info("Market Data Engine started")
