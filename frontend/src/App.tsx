@@ -8,7 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
-import TradeRoom from "./pages/TradeRoom";
+import TradeRoomV2 from "./pages/TradeRoomV2";
 import BrokerXray from "./pages/BrokerXray";
 import StrategyWall from "./pages/StrategyWall";
 import StrategyDetail from "./pages/StrategyDetail";
@@ -30,8 +30,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             
-            {/* Trade Room - temporarily public for testing */}
-            <Route path="/trade-room" element={<TradeRoom />} />
+            {/* Trade Room - temporarily public for demo */}
+            <Route path="/trade-room" element={<TradeRoomV2 />} />
             <Route
               path="/broker-xray"
               element={
