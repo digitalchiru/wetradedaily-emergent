@@ -12,14 +12,19 @@ import time
 
 from core.config import settings
 from core.database import connect_to_mongo, close_mongo_connection
-from api.v1.routes.auth import auth_router
-from api.v1.routes.users import users_router
-from api.v1.routes.market import market_router
-from api.v1.routes.analytics import analytics_router
-from api.v1.routes.health import health_router
-from api.v1.routes.subscriptions import subscriptions_router
-from api.v1.middleware.rate_limit import limiter, rate_limit_exceeded_handler
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+
+# Rate limiter
+limiter = Limiter(key_func=get_remote_address)
+
+def rate_limit_exceeded_handler(request, exc):
+    from fastapi.responses import JSONResponse
+    return JSONResponse(
+        status_code=429,
+        content={"error": "Too many requests. Please try again later."}
+    )
 
 # Configure logging
 logging.basicConfig(
