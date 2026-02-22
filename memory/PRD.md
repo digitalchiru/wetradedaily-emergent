@@ -255,27 +255,33 @@ POST /api/v1/notifications/mark-read    # Mark as read
 | PWA Support | ✅ | Installable app |
 | Error Boundary | ✅ | Graceful error handling |
 | 404 Page | ✅ | Professional design |
+| **Stripe Payments** | ✅ | Checkout, subscriptions, webhooks |
+| **Push Notifications** | ✅ | Service worker, notification handlers |
+| **Enhanced RBAC** | ✅ | Protected routes, Pro gating |
+| **Project Report** | ✅ | Full documentation (30KB) |
 
 ---
 
 ## Remaining Tasks
 
-### P0 - Enable Live Data
-- [ ] Deploy to Binance-accessible region OR
-- [ ] Configure Twelve Data API key
+### P0 - TradingView Premium (Requires License)
+- [ ] Obtain TradingView charting library license
+- [ ] Replace lightweight-charts with full TradingView
 
-### P1 - Payment Integration
-- [ ] Stripe/Razorpay for subscriptions
-- [ ] Billing page functionality
+### P1 - Advanced Features
+- [ ] MT5 account direct integration
+- [ ] Polygon.io data upgrade
 
-### P2 - Push Notifications
-- [ ] Service worker registration
-- [ ] Browser push notifications
+### P2 - Security Enhancements
+- [ ] Two-Factor Authentication via SMS/Authenticator
+- [ ] IP whitelisting
+- [ ] Advanced audit logs
 
 ### P3 - Enhancements
 - [ ] Copy trading features
 - [ ] Strategy file watermarking
 - [ ] Advanced reporting/exports
+- [ ] Social trading (leaderboards)
 
 ---
 
