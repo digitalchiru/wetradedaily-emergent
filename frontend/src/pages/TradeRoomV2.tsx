@@ -222,6 +222,8 @@ export default function TradeRoomPage() {
             'lg:w-52 xl:w-60 flex-shrink-0 transition-all duration-300',
             'absolute lg:relative inset-y-0 left-0 z-10',
             'lg:translate-x-0',
+            // Solid background for the panel
+            'bg-[#0d1117] lg:bg-card/95',
             showMobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           )}>
             <MobileWatchlist
@@ -232,10 +234,10 @@ export default function TradeRoomPage() {
             />
           </div>
 
-          {/* Mobile: Backdrop when menu open */}
+          {/* Mobile: Backdrop with blur when menu open */}
           {showMobileMenu && (
             <div 
-              className="lg:hidden absolute inset-0 bg-black/50 z-[5]"
+              className="lg:hidden absolute inset-0 bg-black/60 backdrop-blur-sm z-[5]"
               onClick={() => setShowMobileMenu(false)}
             />
           )}
