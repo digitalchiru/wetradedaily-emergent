@@ -15,7 +15,7 @@ PRODUCT_DOCUMENTATION = """
 ## Overview
 WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Money Concepts (SMC) analysis. It provides real-time market data, advanced charting, and AI-powered trade analysis for forex, crypto, and stock traders.
 
-**Live URL**: https://ticker-issue.preview.emergentagent.com
+**Live URL**: https://trade-daily-report.preview.emergentagent.com
 **Version**: 8.0.0
 **Last Updated**: February 2026
 
@@ -93,7 +93,7 @@ Server-side calculations for institutional trading patterns:
 
 ### Base URL
 ```
-https://ticker-issue.preview.emergentagent.com/api/v1
+https://trade-daily-report.preview.emergentagent.com/api/v1
 ```
 
 ### Health Check
@@ -474,7 +474,7 @@ SECRET_KEY=<your_secret>
 
 ### Frontend (.env)
 ```
-REACT_APP_BACKEND_URL=https://ticker-issue.preview.emergentagent.com
+REACT_APP_BACKEND_URL=https://trade-daily-report.preview.emergentagent.com
 ```
 
 ---
@@ -551,13 +551,13 @@ async def get_documentation_html():
     <title>WeTradeDaily - Product Documentation</title>
     <meta name="description" content="Complete documentation for WeTradeDaily institutional trading platform. Covers all features, APIs, architecture, and integration guides.">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://ticker-issue.preview.emergentagent.com/docs">
+    <link rel="canonical" href="https://trade-daily-report.preview.emergentagent.com/docs">
     
     <!-- Open Graph -->
     <meta property="og:title" content="WeTradeDaily Documentation">
     <meta property="og:description" content="Institutional-grade trading SaaS platform with SMC analysis, real-time market data, and AI-powered insights.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://ticker-issue.preview.emergentagent.com/docs">
+    <meta property="og:url" content="https://trade-daily-report.preview.emergentagent.com/docs">
     
     <style>
         :root {{
@@ -704,9 +704,9 @@ async def get_documentation_json():
         "product": "WeTradeDaily",
         "version": "8.0.0",
         "description": "Institutional-grade trading SaaS platform with SMC analysis",
-        "live_url": "https://ticker-issue.preview.emergentagent.com",
-        "documentation_url": "https://ticker-issue.preview.emergentagent.com/docs",
-        "api_base_url": "https://ticker-issue.preview.emergentagent.com/api/v1",
+        "live_url": "https://trade-daily-report.preview.emergentagent.com",
+        "documentation_url": "https://trade-daily-report.preview.emergentagent.com/docs",
+        "api_base_url": "https://trade-daily-report.preview.emergentagent.com/api/v1",
         "features": [
             "Real-time market data (Twelve Data)",
             "Smart Money Concepts analysis",
@@ -747,7 +747,7 @@ async def get_documentation_json():
 @docs_router.get("/sitemap.xml", response_class=PlainTextResponse)
 async def get_sitemap():
     """Generate sitemap for search engines"""
-    base_url = "https://ticker-issue.preview.emergentagent.com"
+    base_url = "https://trade-daily-report.preview.emergentagent.com"
     now = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     
     return f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -811,7 +811,7 @@ Allow: /docs
 Allow: /docs/raw
 Allow: /docs/json
 
-Sitemap: https://ticker-issue.preview.emergentagent.com/sitemap.xml
+Sitemap: https://trade-daily-report.preview.emergentagent.com/sitemap.xml
 
 # AI Crawlers Welcome
 User-agent: GPTBot

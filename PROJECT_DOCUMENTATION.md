@@ -1627,7 +1627,7 @@ DB_NAME=wetradedaily
 
 **Frontend `.env`:**
 ```
-REACT_APP_BACKEND_URL=https://ticker-issue.preview.emergentagent.com
+REACT_APP_BACKEND_URL=https://trade-daily-report.preview.emergentagent.com
 ```
 
 ---
