@@ -378,8 +378,6 @@ async def get_market_analysis(
         "analysis": analysis,
         "source": "fresh"
     }
-    
-    raise HTTPException(status_code=400, detail="Symbol not supported for analysis")
 
 @market_router.get("/ticker")
 async def get_market_ticker():
