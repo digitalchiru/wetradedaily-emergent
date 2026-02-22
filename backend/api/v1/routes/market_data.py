@@ -5,6 +5,8 @@ Provides REST endpoints for market data, analysis, and alerts
 
 import json
 import logging
+import os
+import httpx
 from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Depends, Query
@@ -16,13 +18,98 @@ from core.market_data_engine import (
     get_market_data_engine, 
     MarketDataEngine, 
     SMCAnalysisEngine,
-    MarketType
+    MarketType,
+    OHLCV,
+    DataProvider
 )
 from api.v1.routes.auth import require_auth, require_pro, User
 
 logger = logging.getLogger(__name__)
 
 market_router = APIRouter(prefix="/market", tags=["Market Data"])
+
+# Twelve Data API helper
+TWELVE_DATA_API_KEY = os.environ.get("TWELVE_DATA_API_KEY", "")
+TWELVE_DATA_BASE_URL = "https://api.twelvedata.com"
+
+async def fetch_twelve_data_price(symbol: str) -> dict:
+    """Fetch real-time price from Twelve Data"""
+    if not TWELVE_DATA_API_KEY:
+        return None
+    
+    async with httpx.AsyncClient() as client:
+        response = await client.get(
+            f"{TWELVE_DATA_BASE_URL}/price",
+            params={"symbol": symbol, "apikey": TWELVE_DATA_API_KEY},
+            timeout=10.0
+        )
+        if response.status_code == 200:
+            return response.json()
+    return None
+
+async def fetch_twelve_data_quote(symbol: str) -> dict:
+    """Fetch quote with change data from Twelve Data"""
+    if not TWELVE_DATA_API_KEY:
+        return None
+    
+    async with httpx.AsyncClient() as client:
+        response = await client.get(
+            f"{TWELVE_DATA_BASE_URL}/quote",
+            params={"symbol": symbol, "apikey": TWELVE_DATA_API_KEY},
+            timeout=10.0
+        )
+        if response.status_code == 200:
+            return response.json()
+    return None
+
+async def fetch_twelve_data_candles(symbol: str, interval: str, outputsize: int = 200) -> List[OHLCV]:
+    """Fetch historical candles from Twelve Data"""
+    if not TWELVE_DATA_API_KEY:
+        return []
+    
+    # Convert interval format
+    interval_map = {
+        "1m": "1min", "5m": "5min", "15m": "15min", "30m": "30min",
+        "1h": "1h", "4h": "4h", "1d": "1day", "1w": "1week"
+    }
+    td_interval = interval_map.get(interval, "1h")
+    
+    async with httpx.AsyncClient() as client:
+        response = await client.get(
+            f"{TWELVE_DATA_BASE_URL}/time_series",
+            params={
+                "symbol": symbol,
+                "interval": td_interval,
+                "outputsize": outputsize,
+                "apikey": TWELVE_DATA_API_KEY
+            },
+            timeout=15.0
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            if "values" in data:
+                candles = []
+                for v in reversed(data["values"]):  # Reverse to chronological order
+                    try:
+                        dt = datetime.strptime(v["datetime"], "%Y-%m-%d %H:%M:%S")
+                        candles.append(OHLCV(
+                            symbol=symbol.upper(),
+                            timestamp=int(dt.timestamp()),
+                            open=float(v["open"]),
+                            high=float(v["high"]),
+                            low=float(v["low"]),
+                            close=float(v["close"]),
+                            volume=float(v.get("volume", 0)),
+                            interval=interval,
+                            provider=DataProvider.TWELVE_DATA.value,
+                            market_type=MarketType.FOREX.value if "/" in symbol else MarketType.STOCK.value,
+                            is_closed=True
+                        ))
+                    except Exception as e:
+                        logger.error(f"Error parsing candle: {e}")
+                return candles
+    return []
 
 # ─── Models ────────────────────────────────────────────────────────────────────
 
