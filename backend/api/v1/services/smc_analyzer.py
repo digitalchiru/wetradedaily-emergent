@@ -132,6 +132,8 @@ class SMCAnalyzer:
             "current_price": float(current_price),
             "analysis_time": datetime.utcnow().isoformat()
         }
+        
+        return convert_numpy_types(result)
     
     def _calculate_atr(self, df: pd.DataFrame) -> pd.Series:
         """Calculate Average True Range"""
