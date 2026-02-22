@@ -22,8 +22,13 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 trade_room_router = APIRouter(prefix="/trade-room", tags=["Trade Room"])
 
-# Binance API base URL
-BINANCE_API = "https://api.binance.com/api/v3"
+# Binance API base URLs - try multiple endpoints
+BINANCE_APIS = [
+    "https://api.binance.us/api/v3",  # Binance US
+    "https://api1.binance.com/api/v3",  # Alternative endpoint 1
+    "https://api2.binance.com/api/v3",  # Alternative endpoint 2
+    "https://api3.binance.com/api/v3",  # Alternative endpoint 3
+]
 
 # Supported symbols mapping (our symbol -> Binance symbol)
 SYMBOL_MAP = {
