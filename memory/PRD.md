@@ -234,5 +234,24 @@ The following features use **demo/mock data**:
 
 ## Last Updated
 - **Date**: February 22, 2026
-- **Version**: 3.0.0
-- **Status**: Broker X-Ray Feature Complete (DEMO MODE)
+- **Version**: 3.1.0
+- **Status**: Trade Room UI Restructured
+
+## Recent Changes (v3.1.0)
+
+### Trade Room Layout Restructure
+- **Sidebar Navigation**: Converted hamburger menu to main app navigation
+  - Dashboard (Coming Soon)
+  - Trade Room (Active)
+  - Broker X-Ray
+  - Performance Lab (Coming Soon)
+  - Learning Hub (Coming Soon)
+  - Quick Actions (Wallet, Notifications, Settings, Sign Out)
+- **Inline Watchlist**: Moved watchlist from sidebar to horizontal bar near chart
+  - Compact pill-style symbol buttons
+  - Search toggle with filter functionality
+  - 24h stats on desktop (Volume, High, Low)
+- **Placeholder Pages**: Created "Coming Soon" pages for:
+  - `/dashboard` - Trading command center preview
+  - `/performance-lab` - Analytics features preview
+  - `/learning-hub` - SMC education preview
