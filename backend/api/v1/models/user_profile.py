@@ -214,7 +214,7 @@ class OnboardingQuestion(BaseModel):
     min_value: Optional[float] = None
     max_value: Optional[float] = None
     step: Optional[float] = None
-    default_value: Optional[any] = None
+    default_value: Optional[Any] = None
     unit: Optional[str] = None
     description: Optional[str] = None
 
