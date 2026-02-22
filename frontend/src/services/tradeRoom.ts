@@ -1,3 +1,4 @@
+// Use REACT_APP_BACKEND_URL for compatibility with existing .env
 const BACKEND_URL = import.meta.env.REACT_APP_BACKEND_URL || '';
 
 // Types for Trade Room
