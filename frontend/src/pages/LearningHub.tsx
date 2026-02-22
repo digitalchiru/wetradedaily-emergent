@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { GraduationCap, BookOpen, Video, FileText, Award, Users, Zap, Menu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { AppSidebar } from '@/components/layout/AppLayout';
+import { AppSidebar } from '@/components/shared/AppSidebar';
 
 export default function LearningHub() {
   const navigate = useNavigate();
