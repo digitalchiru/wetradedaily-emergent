@@ -146,8 +146,8 @@ from api.v1.routes.user_profile import profile_router
 from api.v1.routes.market_data import market_router as realtime_market_router
 from api.v1.routes.websocket import ws_router, notifications_router
 from api.v1.routes.documentation import docs_router
-from api.v1.routes.market_data import market_router as realtime_market_router
-from api.v1.routes.websocket import ws_router, notifications_router
+from api.v1.routes.payments import payments_router
+from api.v1.routes.webhook import webhook_router
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
