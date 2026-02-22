@@ -223,9 +223,15 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
             <div className="space-y-1">
               {quickActions.map((action) => {
                 const Icon = action.icon;
+                const handleAction = () => {
+                  if (action.id === 'settings') {
+                    handleNavClick('/profile');
+                  }
+                };
                 return (
                   <button
                     key={action.id}
+                    onClick={handleAction}
                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-muted/20 transition-colors group"
                     data-testid={`action-${action.id}`}
                   >
