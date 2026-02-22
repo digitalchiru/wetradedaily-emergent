@@ -364,14 +364,13 @@ async def get_watchlist(request: Request):
     else:
         symbols = default_symbols
     
-    # Fetch live prices from Binance
+    # Fetch live prices
     watchlist_data = []
     
-    try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.get(f"{BINANCE_API}/ticker/24hr")
-            response.raise_for_status()
-            all_tickers = {t["symbol"]: t for t in response.json()}
+    data = await fetch_from_binance("ticker/24hr", {})
+    
+    if data:
+        all_tickers = {t["symbol"]: t for t in data}
         
         for symbol in symbols:
             if symbol in all_tickers:
@@ -379,7 +378,6 @@ async def get_watchlist(request: Request):
                 price = float(ticker["lastPrice"])
                 change = float(ticker["priceChangePercent"])
                 
-                # Determine trend based on 24h change
                 if change > 2:
                     trend = "Bullish"
                     trend_score = min(95, 60 + change * 5)
@@ -400,17 +398,34 @@ async def get_watchlist(request: Request):
                     "high24h": float(ticker["highPrice"]),
                     "low24h": float(ticker["lowPrice"])
                 })
-    except Exception as e:
-        logger.error(f"Failed to fetch watchlist prices: {e}")
-        # Return with placeholder data
+    else:
+        # Use mock data
+        mock_tickers = {t["symbol"]: t for t in generate_mock_ticker()}
         for symbol in symbols:
-            watchlist_data.append({
-                "symbol": symbol,
-                "price": 0,
-                "change": 0,
-                "trend": "Neutral",
-                "trendScore": 50
-            })
+            if symbol in mock_tickers:
+                t = mock_tickers[symbol]
+                change = t["change"]
+                
+                if change > 2:
+                    trend = "Bullish"
+                    trend_score = min(95, 60 + change * 5)
+                elif change < -2:
+                    trend = "Bearish"
+                    trend_score = max(10, 40 - abs(change) * 5)
+                else:
+                    trend = "Neutral"
+                    trend_score = 50
+                
+                watchlist_data.append({
+                    "symbol": symbol,
+                    "price": t["price"],
+                    "change": t["change"],
+                    "trend": trend,
+                    "trendScore": round(trend_score),
+                    "volume": t["volume"],
+                    "high24h": t["high"],
+                    "low24h": t["low"]
+                })
     
     return {"watchlist": watchlist_data}
 
