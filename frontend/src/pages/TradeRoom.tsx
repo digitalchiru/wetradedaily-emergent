@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Settings, Maximize2, RefreshCw } from 'lucide-react';
 import { DynamicWatchlist } from '@/components/trade-room/DynamicWatchlist';
-import { LightweightChart } from '@/components/trade-room/LightweightChart';
+import { UPlotChart } from '@/components/trade-room/UPlotChart';
 import {
   MarketStructurePanel,
   LiquidityZonesPanel,
