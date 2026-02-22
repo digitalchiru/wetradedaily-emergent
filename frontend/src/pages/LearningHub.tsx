@@ -214,7 +214,8 @@ const VideoPlayer = ({ video, isOpen, onClose, onProgress }: VideoPlayerProps) =
       const interval = setInterval(() => {
         setProgress(prev => {
           const newProgress = Math.min(prev + 0.5, 100);
-          onProgress(video.id, newProgress);
+          // Schedule callback to avoid React warning about updating parent during render
+          setTimeout(() => onProgress(video.id, newProgress), 0);
           return newProgress;
         });
         setCurrentTime(prev => prev + 0.5);
