@@ -30,15 +30,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             
-            {/* Trade Room - protected route */}
-            <Route
-              path="/trade-room"
-              element={
-                <ProtectedRoute requireSubscription={true}>
-                  <TradeRoom />
-                </ProtectedRoute>
-              }
-            />
+            {/* Trade Room - temporarily public for testing */}
+            <Route path="/trade-room" element={<TradeRoom />} />
             <Route
               path="/broker-xray"
               element={
