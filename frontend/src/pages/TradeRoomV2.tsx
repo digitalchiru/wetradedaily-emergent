@@ -73,19 +73,26 @@ export default function TradeRoomPage() {
     }
   }, [selectedSymbol, selectedTimeframe]);
 
-  // Initial data fetch
+  // Initial data fetch - runs once on mount
   useEffect(() => {
     fetchWatchlist();
-  }, [fetchWatchlist]);
-
-  // Fetch analysis when symbol/timeframe changes
-  useEffect(() => {
     fetchAnalysis();
-  }, [fetchAnalysis]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Watchlist auto-refresh
+  // Fetch analysis when symbol/timeframe changes (but not on initial mount)
+  const isInitialMount = useRef(true);
   useEffect(() => {
-    const interval = setInterval(fetchWatchlist, 10000);
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    fetchAnalysis();
+  }, [selectedSymbol, selectedTimeframe, fetchAnalysis]);
+
+  // Watchlist auto-refresh - every 30 seconds (reduced from 10s)
+  useEffect(() => {
+    const interval = setInterval(fetchWatchlist, 30000);
     return () => clearInterval(interval);
   }, [fetchWatchlist]);
 
