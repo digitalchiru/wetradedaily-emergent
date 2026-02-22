@@ -391,7 +391,8 @@ async def get_watchlist(
             "created_at": datetime.now(timezone.utc)
         }
         await db.watchlists.insert_one(watchlist)
-        del watchlist["_id"] if "_id" in watchlist else None
+        if "_id" in watchlist:
+            del watchlist["_id"]
     
     # Fetch current prices for watchlist symbols
     engine = await get_market_data_engine()
