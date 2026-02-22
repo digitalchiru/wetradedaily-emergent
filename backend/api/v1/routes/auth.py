@@ -1,261 +1,655 @@
-from fastapi import APIRouter, Request, HTTPException, Depends, BackgroundTasks
-from datetime import datetime, timedelta
-import uuid
-import logging
-import sys
-import os
+"""
+Authentication System with Google OAuth
+Secure session management, role-based access, device tracking
+"""
 
-# Add backend to path
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+from fastapi import APIRouter, HTTPException, Request, Response, Depends, Header
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, EmailStr
+from typing import Optional, List
+from datetime import datetime, timezone, timedelta
+import uuid
+import httpx
+import pyotp
+import qrcode
+import io
+import base64
+from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from core.database import get_database
-from core.security import get_password_hash, verify_password, create_access_token, verify_supabase_token
-from api.v1.models.user import (
-    UserCreate, UserLogin, UserInDB, UserResponse, 
-    PasswordReset, PasswordResetConfirm, UserRole, SubscriptionStatus, UserPreferences
-)
-from api.v1.models.subscription import Subscription
-from api.v1.models.audit import AuditAction
 
-logger = logging.getLogger(__name__)
 auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-async def log_audit(
-    user_id, action, request, resource=None, resource_id=None, details=None, status="success", error_message=None
-):
-    """Log audit event to database"""
-    try:
-        from api.v1.models.audit import AuditLog
-        db = get_database()
-        audit_log = AuditLog(
-            user_id=user_id,
-            action=action,
-            resource=resource,
-            resource_id=resource_id,
-            details=details,
-            ip_address=request.client.host if request.client else None,
-            user_agent=request.headers.get("user-agent"),
-            status=status,
-            error_message=error_message
-        )
-        await db.audit_logs.insert_one(audit_log.dict())
-    except Exception as e:
-        logger.error(f"Failed to log audit: {e}")
+# ─── Models ────────────────────────────────────────────────────────────────────
 
-@auth_router.post("/register", response_model=UserResponse)
-async def register(
-    request: Request,
-    user_data: UserCreate,
-    background_tasks: BackgroundTasks
-):
-    """Register a new user"""
-    db = get_database()
+class UserRole:
+    USER = "user"
+    PRO = "pro"
+    ADMIN = "admin"
+
+class User(BaseModel):
+    user_id: str
+    email: str
+    name: str
+    picture: Optional[str] = None
+    role: str = UserRole.USER
+    subscription_tier: str = "free"
+    created_at: datetime
+    last_login: Optional[datetime] = None
+    two_factor_enabled: bool = False
+    two_factor_secret: Optional[str] = None
+
+class Session(BaseModel):
+    session_id: str
+    user_id: str
+    session_token: str
+    device_info: dict
+    ip_address: str
+    expires_at: datetime
+    created_at: datetime
+    is_active: bool = True
+
+class DeviceInfo(BaseModel):
+    device_type: str = "unknown"
+    device_name: str = "Unknown Device"
+    browser: str = "Unknown"
+    os: str = "Unknown"
+    ip_address: str = ""
+    location: str = "Unknown"
+
+class LoginResponse(BaseModel):
+    success: bool
+    user: Optional[User] = None
+    message: str
+    requires_2fa: bool = False
+
+class TwoFactorSetupResponse(BaseModel):
+    secret: str
+    qr_code: str  # Base64 encoded QR code image
+    backup_codes: List[str]
+
+# ─── Helper Functions ────────────────────────────────────────────────────────
+
+def generate_user_id() -> str:
+    return f"user_{uuid.uuid4().hex[:12]}"
+
+def generate_session_token() -> str:
+    return f"sess_{uuid.uuid4().hex}"
+
+def generate_backup_codes(count: int = 10) -> List[str]:
+    return [uuid.uuid4().hex[:8].upper() for _ in range(count)]
+
+def parse_device_info(request: Request) -> DeviceInfo:
+    """Extract device information from request headers"""
+    user_agent = request.headers.get("user-agent", "")
     
-    # Check if user already exists
-    existing_user = await db.users.find_one({"email": user_data.email})
-    if existing_user:
-        raise HTTPException(status_code=400, detail="Email already registered")
+    # Parse user agent
+    device_type = "desktop"
+    if "Mobile" in user_agent or "Android" in user_agent:
+        device_type = "mobile"
+    elif "Tablet" in user_agent or "iPad" in user_agent:
+        device_type = "tablet"
     
-    # Create user in database
-    user_id = str(uuid.uuid4())
-    user = UserInDB(
-        user_id=user_id,
-        email=user_data.email,
-        full_name=user_data.full_name,
-        phone=user_data.phone,
-        role=UserRole.FREE_USER,
-        subscription_status=SubscriptionStatus.TRIAL
-    )
+    browser = "Unknown"
+    if "Chrome" in user_agent:
+        browser = "Chrome"
+    elif "Firefox" in user_agent:
+        browser = "Firefox"
+    elif "Safari" in user_agent:
+        browser = "Safari"
+    elif "Edge" in user_agent:
+        browser = "Edge"
     
-    await db.users.insert_one(user.dict())
+    os_name = "Unknown"
+    if "Windows" in user_agent:
+        os_name = "Windows"
+    elif "Mac" in user_agent:
+        os_name = "macOS"
+    elif "Linux" in user_agent:
+        os_name = "Linux"
+    elif "Android" in user_agent:
+        os_name = "Android"
+    elif "iOS" in user_agent or "iPhone" in user_agent:
+        os_name = "iOS"
     
-    # Create default preferences
-    preferences = UserPreferences(user_id=user_id)
-    await db.user_preferences.insert_one(preferences.dict())
+    # Get IP address
+    ip_address = request.headers.get("x-forwarded-for", request.client.host if request.client else "unknown")
+    if "," in ip_address:
+        ip_address = ip_address.split(",")[0].strip()
     
-    # Create trial subscription
-    trial_subscription = Subscription(
-        user_id=user_id,
-        status=SubscriptionStatus.TRIAL,
-        trial_start=datetime.utcnow(),
-        trial_end=datetime.utcnow() + timedelta(days=7)
-    )
-    await db.subscriptions.insert_one(trial_subscription.dict())
-    
-    # Log audit
-    background_tasks.add_task(
-        log_audit, user_id, AuditAction.REGISTER, request,
-        "user", user_id
-    )
-    
-    logger.info(f"New user registered: {user_data.email}")
-    
-    return UserResponse(
-        id=user.id,
-        user_id=user.user_id,
-        email=user.email,
-        full_name=user.full_name,
-        role=user.role,
-        subscription_status=user.subscription_status,
-        email_verified=user.email_verified,
-        created_at=user.created_at,
-        last_login=user.last_login
+    return DeviceInfo(
+        device_type=device_type,
+        device_name=f"{browser} on {os_name}",
+        browser=browser,
+        os=os_name,
+        ip_address=ip_address,
+        location="Unknown"  # Would need GeoIP service
     )
 
-@auth_router.post("/sync-supabase-user", response_model=UserResponse)
-async def sync_supabase_user(
+async def get_current_user(
     request: Request,
-    background_tasks: BackgroundTasks
+    authorization: Optional[str] = Header(None, alias="Authorization"),
+    db: AsyncIOMotorDatabase = Depends(get_database)
+) -> Optional[User]:
+    """Get current authenticated user from session token"""
+    
+    # Try cookie first, then header
+    session_token = request.cookies.get("session_token")
+    
+    if not session_token and authorization:
+        if authorization.startswith("Bearer "):
+            session_token = authorization[7:]
+    
+    if not session_token:
+        return None
+    
+    # Find session
+    session_doc = await db.user_sessions.find_one(
+        {"session_token": session_token, "is_active": True},
+        {"_id": 0}
+    )
+    
+    if not session_doc:
+        return None
+    
+    # Check expiry
+    expires_at = session_doc.get("expires_at")
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at < datetime.now(timezone.utc):
+        return None
+    
+    # Get user
+    user_doc = await db.users.find_one(
+        {"user_id": session_doc["user_id"]},
+        {"_id": 0}
+    )
+    
+    if not user_doc:
+        return None
+    
+    return User(**user_doc)
+
+async def require_auth(
+    user: Optional[User] = Depends(get_current_user)
+) -> User:
+    """Require authenticated user"""
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return user
+
+async def require_pro(
+    user: User = Depends(require_auth)
+) -> User:
+    """Require pro subscription"""
+    if user.role not in [UserRole.PRO, UserRole.ADMIN] and user.subscription_tier not in ["pro", "enterprise"]:
+        raise HTTPException(status_code=403, detail="Pro subscription required")
+    return user
+
+async def require_admin(
+    user: User = Depends(require_auth)
+) -> User:
+    """Require admin role"""
+    if user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user
+
+# ─── Endpoints ─────────────────────────────────────────────────────────────────
+
+@auth_router.post("/session")
+async def exchange_session(
+    request: Request,
+    response: Response,
+    db: AsyncIOMotorDatabase = Depends(get_database)
 ):
-    """Sync user from Supabase after OAuth/email auth"""
-    auth_header = request.headers.get("authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Invalid authorization header")
+    """
+    Exchange Emergent Auth session_id for session_token
+    Called by frontend after Google OAuth redirect
+    """
+    body = await request.json()
+    session_id = body.get("session_id")
     
-    token = auth_header.replace("Bearer ", "")
-    payload = verify_supabase_token(token)
+    if not session_id:
+        raise HTTPException(status_code=400, detail="session_id required")
     
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
+    # Call Emergent Auth to get user data
+    async with httpx.AsyncClient() as client:
+        try:
+            auth_response = await client.get(
+                "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+                headers={"X-Session-ID": session_id},
+                timeout=10.0
+            )
+            
+            if auth_response.status_code != 200:
+                raise HTTPException(status_code=401, detail="Invalid session_id")
+            
+            auth_data = auth_response.json()
+        except httpx.RequestError as e:
+            raise HTTPException(status_code=503, detail="Authentication service unavailable")
     
-    supabase_user_id = payload.get("sub")
-    email = payload.get("email")
+    email = auth_data.get("email")
+    name = auth_data.get("name")
+    picture = auth_data.get("picture")
     
-    if not supabase_user_id or not email:
-        raise HTTPException(status_code=400, detail="Invalid token payload")
+    if not email:
+        raise HTTPException(status_code=400, detail="Email not provided by auth service")
     
-    db = get_database()
-    
-    # Check if user exists
-    existing_user = await db.users.find_one({"user_id": supabase_user_id})
+    # Find or create user
+    existing_user = await db.users.find_one({"email": email}, {"_id": 0})
     
     if existing_user:
+        user_id = existing_user["user_id"]
         # Update last login
         await db.users.update_one(
-            {"user_id": supabase_user_id},
-            {
-                "$set": {
-                    "last_login": datetime.utcnow(),
-                    "last_login_ip": request.client.host if request.client else None
-                },
-                "$inc": {"login_count": 1}
-            }
+            {"user_id": user_id},
+            {"$set": {
+                "last_login": datetime.now(timezone.utc),
+                "name": name,
+                "picture": picture
+            }}
         )
-        user = await db.users.find_one({"user_id": supabase_user_id})
+        user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0})
     else:
         # Create new user
-        user = UserInDB(
-            user_id=supabase_user_id,
-            email=email,
-            full_name=payload.get("user_metadata", {}).get("full_name"),
-            email_verified=payload.get("email_confirmed_at") is not None,
-            role=UserRole.FREE_USER,
-            subscription_status=SubscriptionStatus.TRIAL,
-            last_login=datetime.utcnow(),
-            last_login_ip=request.client.host if request.client else None,
-            login_count=1
-        )
-        
-        await db.users.insert_one(user.dict())
-        
-        # Create default preferences
-        preferences = UserPreferences(user_id=supabase_user_id)
-        await db.user_preferences.insert_one(preferences.dict())
-        
-        # Create trial subscription
-        trial_subscription = Subscription(
-            user_id=supabase_user_id,
-            status=SubscriptionStatus.TRIAL,
-            trial_start=datetime.utcnow(),
-            trial_end=datetime.utcnow() + timedelta(days=7)
-        )
-        await db.subscriptions.insert_one(trial_subscription.dict())
-        
-        user = user.dict()
-        logger.info(f"New Supabase user synced: {email}")
+        user_id = generate_user_id()
+        user_doc = {
+            "user_id": user_id,
+            "email": email,
+            "name": name,
+            "picture": picture,
+            "role": UserRole.USER,
+            "subscription_tier": "free",
+            "created_at": datetime.now(timezone.utc),
+            "last_login": datetime.now(timezone.utc),
+            "two_factor_enabled": False,
+            "two_factor_secret": None
+        }
+        await db.users.insert_one(user_doc)
+        del user_doc["_id"] if "_id" in user_doc else None
     
-    # Log audit
-    background_tasks.add_task(
-        log_audit, supabase_user_id, AuditAction.LOGIN, request
+    # Check if 2FA is enabled
+    if user_doc.get("two_factor_enabled"):
+        # Return partial response - require 2FA verification
+        return JSONResponse(content={
+            "success": True,
+            "requires_2fa": True,
+            "user_id": user_id,
+            "message": "2FA verification required"
+        })
+    
+    # Create session
+    device_info = parse_device_info(request)
+    session_token = generate_session_token()
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    
+    session_doc = {
+        "session_id": f"session_{uuid.uuid4().hex[:8]}",
+        "user_id": user_id,
+        "session_token": session_token,
+        "device_info": device_info.model_dump(),
+        "ip_address": device_info.ip_address,
+        "expires_at": expires_at,
+        "created_at": datetime.now(timezone.utc),
+        "is_active": True
+    }
+    await db.user_sessions.insert_one(session_doc)
+    
+    # Log activity
+    await db.activity_logs.insert_one({
+        "user_id": user_id,
+        "action": "login",
+        "details": {"method": "google_oauth", "device": device_info.device_name},
+        "ip_address": device_info.ip_address,
+        "created_at": datetime.now(timezone.utc)
+    })
+    
+    # Set cookie
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+        max_age=7 * 24 * 60 * 60  # 7 days
     )
     
-    return UserResponse(
-        id=user.get("id", user.get("_id", "")),
-        user_id=user["user_id"],
-        email=user["email"],
-        full_name=user.get("full_name"),
-        role=user["role"],
-        subscription_status=user["subscription_status"],
-        email_verified=user.get("email_verified", False),
-        created_at=user["created_at"],
-        last_login=user.get("last_login")
-    )
+    # Remove sensitive fields
+    if "two_factor_secret" in user_doc:
+        del user_doc["two_factor_secret"]
+    
+    return {
+        "success": True,
+        "requires_2fa": False,
+        "user": user_doc,
+        "message": "Authentication successful"
+    }
+
+@auth_router.get("/me")
+async def get_current_user_info(
+    user: User = Depends(require_auth)
+):
+    """Get current authenticated user info"""
+    user_dict = user.model_dump()
+    # Remove sensitive fields
+    if "two_factor_secret" in user_dict:
+        del user_dict["two_factor_secret"]
+    return user_dict
 
 @auth_router.post("/logout")
 async def logout(
     request: Request,
-    background_tasks: BackgroundTasks
+    response: Response,
+    db: AsyncIOMotorDatabase = Depends(get_database)
 ):
-    """Logout user"""
-    auth_header = request.headers.get("authorization", "")
-    if auth_header.startswith("Bearer "):
-        token = auth_header.replace("Bearer ", "")
-        payload = verify_supabase_token(token)
-        if payload:
-            user_id = payload.get("sub")
-            background_tasks.add_task(
-                log_audit, user_id, AuditAction.LOGOUT, request
-            )
+    """Logout current session"""
+    session_token = request.cookies.get("session_token")
     
-    return {"message": "Logged out successfully"}
-
-@auth_router.post("/password-reset")
-async def request_password_reset(
-    request: Request,
-    data: PasswordReset
-):
-    """Request password reset"""
-    db = get_database()
-    user = await db.users.find_one({"email": data.email})
-    
-    if user:
-        await log_audit(
-            user.get("user_id"), 
-            AuditAction.PASSWORD_RESET, 
-            request,
-            details={"email": data.email}
+    if session_token:
+        # Deactivate session
+        await db.user_sessions.update_one(
+            {"session_token": session_token},
+            {"$set": {"is_active": False}}
         )
     
-    return {"message": "If your email exists, you will receive a password reset link"}
+    # Clear cookie
+    response.delete_cookie(key="session_token", path="/")
+    
+    return {"success": True, "message": "Logged out successfully"}
 
-@auth_router.get("/me", response_model=UserResponse)
-async def get_current_user_info(request: Request):
-    """Get current authenticated user info"""
-    auth_header = request.headers.get("authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Not authenticated")
+@auth_router.post("/logout-all")
+async def logout_all_devices(
+    user: User = Depends(require_auth),
+    db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    """Logout from all devices"""
+    result = await db.user_sessions.update_many(
+        {"user_id": user.user_id, "is_active": True},
+        {"$set": {"is_active": False}}
+    )
     
-    token = auth_header.replace("Bearer ", "")
-    payload = verify_supabase_token(token)
+    return {
+        "success": True,
+        "message": f"Logged out from {result.modified_count} devices"
+    }
+
+# ─── Two-Factor Authentication ─────────────────────────────────────────────────
+
+@auth_router.post("/2fa/setup")
+async def setup_2fa(
+    user: User = Depends(require_auth),
+    db: AsyncIOMotorDatabase = Depends(get_database)
+) -> TwoFactorSetupResponse:
+    """Setup two-factor authentication"""
     
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
+    if user.two_factor_enabled:
+        raise HTTPException(status_code=400, detail="2FA already enabled")
     
-    user_id = payload.get("sub")
-    db = get_database()
-    user = await db.users.find_one({"user_id": user_id})
+    # Generate secret
+    secret = pyotp.random_base32()
     
-    if not user:
+    # Generate QR code
+    totp = pyotp.TOTP(secret)
+    provisioning_uri = totp.provisioning_uri(
+        name=user.email,
+        issuer_name="WeTradeDaily"
+    )
+    
+    qr = qrcode.QRCode(version=1, box_size=10, border=5)
+    qr.add_data(provisioning_uri)
+    qr.make(fit=True)
+    
+    img = qr.make_image(fill_color="black", back_color="white")
+    buffer = io.BytesIO()
+    img.save(buffer, format="PNG")
+    qr_base64 = base64.b64encode(buffer.getvalue()).decode()
+    
+    # Generate backup codes
+    backup_codes = generate_backup_codes()
+    
+    # Store temporarily (user must verify before enabling)
+    await db.users.update_one(
+        {"user_id": user.user_id},
+        {"$set": {
+            "two_factor_secret_pending": secret,
+            "two_factor_backup_codes_pending": backup_codes
+        }}
+    )
+    
+    return TwoFactorSetupResponse(
+        secret=secret,
+        qr_code=f"data:image/png;base64,{qr_base64}",
+        backup_codes=backup_codes
+    )
+
+@auth_router.post("/2fa/verify-setup")
+async def verify_2fa_setup(
+    request: Request,
+    user: User = Depends(require_auth),
+    db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    """Verify 2FA setup with TOTP code"""
+    body = await request.json()
+    code = body.get("code")
+    
+    if not code:
+        raise HTTPException(status_code=400, detail="Verification code required")
+    
+    # Get pending secret
+    user_doc = await db.users.find_one({"user_id": user.user_id}, {"_id": 0})
+    secret = user_doc.get("two_factor_secret_pending")
+    
+    if not secret:
+        raise HTTPException(status_code=400, detail="No pending 2FA setup")
+    
+    # Verify code
+    totp = pyotp.TOTP(secret)
+    if not totp.verify(code):
+        raise HTTPException(status_code=400, detail="Invalid verification code")
+    
+    # Enable 2FA
+    await db.users.update_one(
+        {"user_id": user.user_id},
+        {
+            "$set": {
+                "two_factor_enabled": True,
+                "two_factor_secret": secret,
+                "two_factor_backup_codes": user_doc.get("two_factor_backup_codes_pending", [])
+            },
+            "$unset": {
+                "two_factor_secret_pending": "",
+                "two_factor_backup_codes_pending": ""
+            }
+        }
+    )
+    
+    return {"success": True, "message": "2FA enabled successfully"}
+
+@auth_router.post("/2fa/verify")
+async def verify_2fa_login(
+    request: Request,
+    response: Response,
+    db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    """Verify 2FA code during login"""
+    body = await request.json()
+    user_id = body.get("user_id")
+    code = body.get("code")
+    
+    if not user_id or not code:
+        raise HTTPException(status_code=400, detail="user_id and code required")
+    
+    # Get user
+    user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    if not user_doc:
         raise HTTPException(status_code=404, detail="User not found")
     
-    return UserResponse(
-        id=user.get("id", str(user.get("_id", ""))),
-        user_id=user["user_id"],
-        email=user["email"],
-        full_name=user.get("full_name"),
-        role=user["role"],
-        subscription_status=user["subscription_status"],
-        email_verified=user.get("email_verified", False),
-        created_at=user["created_at"],
-        last_login=user.get("last_login")
+    secret = user_doc.get("two_factor_secret")
+    backup_codes = user_doc.get("two_factor_backup_codes", [])
+    
+    # Check TOTP or backup code
+    totp = pyotp.TOTP(secret)
+    is_valid = totp.verify(code)
+    
+    if not is_valid and code.upper() in backup_codes:
+        # Use backup code (one-time)
+        is_valid = True
+        backup_codes.remove(code.upper())
+        await db.users.update_one(
+            {"user_id": user_id},
+            {"$set": {"two_factor_backup_codes": backup_codes}}
+        )
+    
+    if not is_valid:
+        raise HTTPException(status_code=400, detail="Invalid verification code")
+    
+    # Create session
+    device_info = parse_device_info(request)
+    session_token = generate_session_token()
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    
+    session_doc = {
+        "session_id": f"session_{uuid.uuid4().hex[:8]}",
+        "user_id": user_id,
+        "session_token": session_token,
+        "device_info": device_info.model_dump(),
+        "ip_address": device_info.ip_address,
+        "expires_at": expires_at,
+        "created_at": datetime.now(timezone.utc),
+        "is_active": True
+    }
+    await db.user_sessions.insert_one(session_doc)
+    
+    # Set cookie
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+        max_age=7 * 24 * 60 * 60
     )
+    
+    # Remove sensitive fields
+    if "two_factor_secret" in user_doc:
+        del user_doc["two_factor_secret"]
+    if "two_factor_backup_codes" in user_doc:
+        del user_doc["two_factor_backup_codes"]
+    
+    return {
+        "success": True,
+        "user": user_doc,
+        "message": "2FA verification successful"
+    }
+
+@auth_router.post("/2fa/disable")
+async def disable_2fa(
+    request: Request,
+    user: User = Depends(require_auth),
+    db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    """Disable two-factor authentication"""
+    body = await request.json()
+    code = body.get("code")
+    
+    if not code:
+        raise HTTPException(status_code=400, detail="Verification code required")
+    
+    if not user.two_factor_enabled:
+        raise HTTPException(status_code=400, detail="2FA not enabled")
+    
+    # Get secret and verify
+    user_doc = await db.users.find_one({"user_id": user.user_id}, {"_id": 0})
+    secret = user_doc.get("two_factor_secret")
+    
+    totp = pyotp.TOTP(secret)
+    if not totp.verify(code):
+        raise HTTPException(status_code=400, detail="Invalid verification code")
+    
+    # Disable 2FA
+    await db.users.update_one(
+        {"user_id": user.user_id},
+        {
+            "$set": {
+                "two_factor_enabled": False
+            },
+            "$unset": {
+                "two_factor_secret": "",
+                "two_factor_backup_codes": ""
+            }
+        }
+    )
+    
+    return {"success": True, "message": "2FA disabled successfully"}
+
+# ─── Session Management ────────────────────────────────────────────────────────
+
+@auth_router.get("/sessions")
+async def get_active_sessions(
+    request: Request,
+    user: User = Depends(require_auth),
+    db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    """Get all active sessions for current user"""
+    current_token = request.cookies.get("session_token")
+    
+    sessions = await db.user_sessions.find(
+        {"user_id": user.user_id, "is_active": True},
+        {"_id": 0, "session_token": 0}  # Don't expose tokens
+    ).to_list(50)
+    
+    # Mark current session
+    for session in sessions:
+        # We can't directly compare tokens, so use session_id
+        session["is_current"] = False
+    
+    # Find current session by token
+    if current_token:
+        current_session = await db.user_sessions.find_one(
+            {"session_token": current_token},
+            {"_id": 0, "session_id": 1}
+        )
+        if current_session:
+            for session in sessions:
+                if session.get("session_id") == current_session.get("session_id"):
+                    session["is_current"] = True
+                    break
+    
+    return {"sessions": sessions}
+
+@auth_router.delete("/sessions/{session_id}")
+async def revoke_session(
+    session_id: str,
+    user: User = Depends(require_auth),
+    db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    """Revoke a specific session"""
+    result = await db.user_sessions.update_one(
+        {"session_id": session_id, "user_id": user.user_id},
+        {"$set": {"is_active": False}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    return {"success": True, "message": "Session revoked"}
+
+# ─── Activity Logs ─────────────────────────────────────────────────────────────
+
+@auth_router.get("/activity")
+async def get_activity_log(
+    user: User = Depends(require_auth),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+    limit: int = 50
+):
+    """Get user activity log"""
+    activities = await db.activity_logs.find(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(limit).to_list(limit)
+    
+    return {"activities": activities}
