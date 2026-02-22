@@ -349,11 +349,16 @@ POST /api/v1/broker-xray/community/post/{id}/upvote  # Upvote post
 
 ---
 
+## Upcoming Tasks (P0)
+- [ ] Implement Real MT5/MT4 Connection via MetaApi
+- [ ] Connect Google Auth to Backend (create real users in MongoDB)
+
 ## Upcoming Tasks (P1)
+- [ ] Build out Dashboard page with real analytics
+- [ ] Build out Performance Lab with trading metrics
 - [ ] WebSocket integration for real-time data
 - [ ] Connect to Binance US API for live prices
 - [ ] Dynamic watchlist management (add/remove symbols)
-- [ ] Real MT5 integration via MetaApi
 
 ## Future Tasks (P2-P3)
 - [ ] OAuth providers (Google fully integrated with backend)
