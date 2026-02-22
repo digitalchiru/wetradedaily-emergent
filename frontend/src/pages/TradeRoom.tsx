@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Settings, Maximize2, RefreshCw } from 'lucide-react';
 import { DynamicWatchlist } from '@/components/trade-room/DynamicWatchlist';
 import { LightweightChart } from '@/components/trade-room/LightweightChart';
@@ -10,7 +9,6 @@ import {
   OrderBlocksPanel,
   PremiumDiscountPanel,
 } from '@/components/trade-room/panels';
-import { tradeRoomService } from '@/services/tradeRoom';
 import { useAnalytics } from '@/hooks/useAnalytics';
 
 const TIMEFRAMES = ['1m', '5m', '15m', '1H', '4H', '1D'];
