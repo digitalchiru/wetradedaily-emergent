@@ -1,6 +1,7 @@
 """
 WeTradeDaily - Institutional Trading Platform
 Main FastAPI Application Server
+Production-grade with real-time data, authentication, and notifications
 """
 
 from fastapi import FastAPI, Request
@@ -9,6 +10,7 @@ from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import logging
 import time
+import asyncio
 
 from core.config import settings
 from core.database import connect_to_mongo, close_mongo_connection
@@ -33,18 +35,41 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Market data engine instance
+market_engine = None
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan handler"""
+    global market_engine
+    
     # Startup
     logger.info(f"Starting {settings.APP_NAME} v{settings.APP_VERSION}")
     await connect_to_mongo()
+    
+    # Start market data engine
+    try:
+        from core.market_data_engine import MarketDataEngine
+        market_engine = MarketDataEngine(
+            redis_url="redis://localhost",
+            twelve_data_key=""  # Add your Twelve Data API key here
+        )
+        await market_engine.start()
+        logger.info("Market Data Engine started")
+    except Exception as e:
+        logger.warning(f"Market Data Engine failed to start: {e}")
+    
     logger.info("Application startup complete")
     
     yield
     
     # Shutdown
     logger.info("Shutting down application...")
+    
+    if market_engine:
+        await market_engine.stop()
+        logger.info("Market Data Engine stopped")
+    
     await close_mongo_connection()
     logger.info("Application shutdown complete")
 
