@@ -3,7 +3,7 @@
 ## Overview
 WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Money Concepts (SMC) analysis.
 
-## Current Status: Strategy Vault Feature Complete ✅
+## Current Status: Learning Hub Feature Complete ✅
 
 ---
 
