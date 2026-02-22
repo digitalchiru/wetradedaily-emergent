@@ -133,21 +133,25 @@ class SMCAnalyzer:
             # Check for swing high
             window_highs = df['high'].iloc[i-lookback:i+lookback+1]
             if df['high'].iloc[i] == window_highs.max():
+                ts = df.index[i]
+                ts_str = ts.isoformat() if hasattr(ts, 'isoformat') else str(ts)
                 swing_highs.append(SwingPoint(
                     index=i,
-                    price=df['high'].iloc[i],
+                    price=float(df['high'].iloc[i]),
                     type='high',
-                    timestamp=df.index[i] if hasattr(df.index[i], 'isoformat') else datetime.utcnow()
+                    timestamp=ts_str
                 ))
             
             # Check for swing low
             window_lows = df['low'].iloc[i-lookback:i+lookback+1]
             if df['low'].iloc[i] == window_lows.min():
+                ts = df.index[i]
+                ts_str = ts.isoformat() if hasattr(ts, 'isoformat') else str(ts)
                 swing_lows.append(SwingPoint(
                     index=i,
-                    price=df['low'].iloc[i],
+                    price=float(df['low'].iloc[i]),
                     type='low',
-                    timestamp=df.index[i] if hasattr(df.index[i], 'isoformat') else datetime.utcnow()
+                    timestamp=ts_str
                 ))
         
         return swing_highs, swing_lows
