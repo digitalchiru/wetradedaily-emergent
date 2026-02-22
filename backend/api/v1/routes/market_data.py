@@ -53,13 +53,20 @@ async def fetch_twelve_data_quote(symbol: str) -> dict:
         return None
     
     async with httpx.AsyncClient() as client:
-        response = await client.get(
-            f"{TWELVE_DATA_BASE_URL}/quote",
-            params={"symbol": symbol, "apikey": TWELVE_DATA_API_KEY},
-            timeout=10.0
-        )
-        if response.status_code == 200:
-            return response.json()
+        try:
+            response = await client.get(
+                f"{TWELVE_DATA_BASE_URL}/quote",
+                params={"symbol": symbol, "apikey": TWELVE_DATA_API_KEY},
+                timeout=10.0
+            )
+            if response.status_code == 200:
+                data = response.json()
+                # Twelve Data returns 'close' as the current price
+                if "close" in data:
+                    data["price"] = data["close"]
+                return data
+        except Exception as e:
+            logger.error(f"Twelve Data quote fetch error: {e}")
     return None
 
 async def fetch_twelve_data_candles(symbol: str, interval: str, outputsize: int = 200) -> List[OHLCV]:
