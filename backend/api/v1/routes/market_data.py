@@ -12,6 +12,10 @@ from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Depends, Query
 from pydantic import BaseModel
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 from core.database import get_database
 from core.market_data_engine import (
@@ -32,11 +36,7 @@ market_router = APIRouter(prefix="/market", tags=["Market Data"])
 TWELVE_DATA_API_KEY = os.environ.get("TWELVE_DATA_API_KEY", "")
 TWELVE_DATA_BASE_URL = "https://api.twelvedata.com"
 
-# Log if key is loaded
-if TWELVE_DATA_API_KEY:
-    logger.info(f"Twelve Data API key loaded: {TWELVE_DATA_API_KEY[:8]}...")
-else:
-    logger.warning("Twelve Data API key not found in environment")
+logger.info(f"Twelve Data API key configured: {'Yes' if TWELVE_DATA_API_KEY else 'No'}")
 
 async def fetch_twelve_data_price(symbol: str) -> dict:
     """Fetch real-time price from Twelve Data"""
