@@ -204,37 +204,62 @@ async def get_available_symbols(
 async def get_current_price(symbol: str):
     """Get current price for a symbol"""
     engine = await get_market_data_engine()
+    symbol_upper = symbol.upper()
     
-    if not engine.redis:
-        raise HTTPException(status_code=503, detail="Market data service unavailable")
-    
-    # Try to get from Redis cache
-    cached = await engine.redis.get(f"tick:{symbol.upper()}")
-    
-    if cached:
-        tick_data = json.loads(cached)
-        return {
-            "symbol": symbol.upper(),
-            "price": tick_data.get("price"),
-            "change_24h": tick_data.get("change_24h"),
-            "change_percent": tick_data.get("change_percent_24h"),
-            "volume": tick_data.get("volume"),
-            "timestamp": tick_data.get("timestamp"),
-            "source": "live"
-        }
-    
-    # Fallback: fetch from Binance if crypto
-    if engine.binance and (symbol.upper().endswith("USDT") or symbol.upper().endswith("BTC")):
-        try:
-            ticker = await engine.binance.client.get_symbol_ticker(symbol=symbol.upper())
+    # Try Redis cache first
+    if engine.redis:
+        cached = await engine.redis.get(f"tick:{symbol_upper}")
+        if cached:
+            tick_data = json.loads(cached)
             return {
-                "symbol": symbol.upper(),
+                "symbol": symbol_upper,
+                "price": tick_data.get("price"),
+                "change_24h": tick_data.get("change_24h"),
+                "change_percent": tick_data.get("change_percent_24h"),
+                "volume": tick_data.get("volume"),
+                "timestamp": tick_data.get("timestamp"),
+                "source": "cache"
+            }
+    
+    # Crypto: Try Binance
+    if engine.binance and (symbol_upper.endswith("USDT") or symbol_upper.endswith("BTC")):
+        try:
+            ticker = await engine.binance.client.get_symbol_ticker(symbol=symbol_upper)
+            return {
+                "symbol": symbol_upper,
                 "price": float(ticker.get("price", 0)),
                 "timestamp": int(datetime.now(timezone.utc).timestamp()),
-                "source": "api"
+                "source": "binance"
             }
         except Exception as e:
-            logger.error(f"Failed to fetch price for {symbol}: {e}")
+            logger.warning(f"Binance price fetch failed: {e}")
+    
+    # Forex/Stocks: Try Twelve Data
+    if "/" in symbol or symbol_upper in ["AAPL", "GOOGL", "MSFT", "TSLA", "AMZN"]:
+        quote = await fetch_twelve_data_quote(symbol)
+        if quote and "price" in quote:
+            # Cache the result
+            if engine.redis:
+                await engine.redis.setex(
+                    f"tick:{symbol_upper}",
+                    60,  # 1 min cache
+                    json.dumps({
+                        "price": float(quote["price"]),
+                        "change_24h": float(quote.get("change", 0)),
+                        "change_percent_24h": float(quote.get("percent_change", 0)),
+                        "timestamp": int(datetime.now(timezone.utc).timestamp())
+                    })
+                )
+            return {
+                "symbol": symbol_upper,
+                "price": float(quote["price"]),
+                "change_24h": float(quote.get("change", 0)),
+                "change_percent": float(quote.get("percent_change", 0)),
+                "high": float(quote.get("high", 0)),
+                "low": float(quote.get("low", 0)),
+                "timestamp": int(datetime.now(timezone.utc).timestamp()),
+                "source": "twelvedata"
+            }
     
     raise HTTPException(status_code=404, detail=f"Price not found for {symbol}")
 
@@ -246,8 +271,7 @@ async def get_candles(
 ):
     """Get historical candlestick data"""
     engine = await get_market_data_engine()
-    
-    symbol = symbol.upper()
+    symbol_upper = symbol.upper()
     
     # Fetch from Binance for crypto
     if engine.binance and (symbol.endswith("USDT") or symbol.endswith("BTC")):
