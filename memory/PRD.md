@@ -186,15 +186,15 @@ POST /api/v1/notifications/mark-read    # Mark as read
 ## Known Limitations ⚠️
 
 ### Market Data Providers
-- **Binance**: Restricted in current region (requires VPN or different server location)
-- **Twelve Data**: No API key configured
-- **Impact**: Real-time crypto/forex data is not live
-- **Workaround**: Data is cached/mocked for demo purposes
+- **Binance**: Restricted in current region (US/EU server)
+- **Twelve Data**: ✅ LIVE AND WORKING
+- **Impact**: Crypto data via Binance unavailable, but Forex/Stocks via Twelve Data are live
 
-### To Enable Live Data
-1. Deploy to non-restricted region for Binance
-2. Obtain Twelve Data API key (free tier available)
-3. Update `server.py` with `twelve_data_key` parameter
+### Live Data Available
+- EUR/USD, GBP/USD, USD/JPY, AUD/USD, USD/CAD
+- XAU/USD (Gold)
+- BTC/USD, ETH/USD (via Twelve Data)
+- US stocks: AAPL, GOOGL, MSFT, TSLA, AMZN, etc.
 
 ---
 
