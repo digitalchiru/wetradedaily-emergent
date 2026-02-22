@@ -75,6 +75,30 @@ async def get_current_user_optional(request: Request):
     return user
 
 
+async def fetch_from_binance(endpoint: str, params: dict):
+    """Try multiple Binance API endpoints"""
+    last_error = None
+    
+    for api_base in BINANCE_APIS:
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                response = await client.get(f"{api_base}/{endpoint}", params=params)
+                if response.status_code == 200:
+                    return response.json()
+                elif response.status_code == 451:
+                    # Geographically restricted, try next
+                    continue
+                else:
+                    response.raise_for_status()
+        except httpx.RequestError as e:
+            last_error = e
+            continue
+    
+    # If all APIs fail, generate mock data
+    logger.warning(f"All Binance APIs failed, using mock data: {last_error}")
+    return None
+
+
 @trade_room_router.get("/ohlc/{symbol}")
 async def get_ohlc_data(
     symbol: str,
@@ -102,42 +126,100 @@ async def get_ohlc_data(
     binance_symbol = SYMBOL_MAP[symbol]
     binance_interval = TIMEFRAME_MAP[timeframe]
     
-    try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.get(
-                f"{BINANCE_API}/klines",
-                params={
-                    "symbol": binance_symbol,
-                    "interval": binance_interval,
-                    "limit": limit
-                }
-            )
-            response.raise_for_status()
-            data = response.json()
-        
-        # Format for Lightweight Charts
+    # Try to fetch from Binance
+    data = await fetch_from_binance(
+        "klines",
+        {"symbol": binance_symbol, "interval": binance_interval, "limit": limit}
+    )
+    
+    if data:
+        # Format real Binance data
         candles = []
         for kline in data:
-            # Binance kline format: [openTime, open, high, low, close, volume, closeTime, ...]
             candles.append({
-                "time": int(kline[0] / 1000),  # Convert to seconds
+                "time": int(kline[0] / 1000),
                 "open": float(kline[1]),
                 "high": float(kline[2]),
                 "low": float(kline[3]),
                 "close": float(kline[4]),
                 "volume": float(kline[5])
             })
-        
-        return {
-            "symbol": symbol,
-            "timeframe": timeframe,
-            "candles": candles,
-            "count": len(candles)
-        }
+    else:
+        # Generate realistic mock data
+        candles = generate_mock_ohlc(symbol, timeframe, limit)
     
-    except httpx.RequestError as e:
-        logger.error(f"Binance API error: {e}")
-        raise HTTPException(status_code=503, detail="Failed to fetch market data")
+    return {
+        "symbol": symbol,
+        "timeframe": timeframe,
+        "candles": candles,
+        "count": len(candles),
+        "source": "binance" if data else "mock"
+    }
+
+
+def generate_mock_ohlc(symbol: str, timeframe: str, limit: int) -> List[dict]:
+    """Generate realistic mock OHLC data when APIs are unavailable"""
+    import random
+    import time
+    
+    # Base prices for different symbols
+    base_prices = {
+        "BTCUSDT": 67500,
+        "ETHUSDT": 2500,
+        "SOLUSDT": 145,
+        "XRPUSDT": 0.55,
+        "BNBUSDT": 580,
+        "DOGEUSDT": 0.12,
+        "ADAUSDT": 0.45,
+        "AVAXUSDT": 35,
+        "DOTUSDT": 7.5,
+        "LINKUSDT": 14,
+        "MATICUSDT": 0.85,
+        "AAVEUSDT": 95,
+    }
+    
+    # Timeframe intervals in seconds
+    intervals = {
+        "1m": 60,
+        "5m": 300,
+        "15m": 900,
+        "1H": 3600,
+        "4H": 14400,
+        "1D": 86400,
+    }
+    
+    base_price = base_prices.get(symbol, 100)
+    interval = intervals.get(timeframe, 3600)
+    
+    candles = []
+    current_time = int(time.time()) - (limit * interval)
+    price = base_price
+    
+    for i in range(limit):
+        # Random walk with trend
+        trend = random.uniform(-0.002, 0.002)
+        volatility = random.uniform(0.001, 0.005)
+        
+        open_price = price
+        change = price * (trend + random.uniform(-volatility, volatility))
+        close_price = price + change
+        
+        high_price = max(open_price, close_price) * (1 + random.uniform(0, volatility))
+        low_price = min(open_price, close_price) * (1 - random.uniform(0, volatility))
+        
+        candles.append({
+            "time": current_time,
+            "open": round(open_price, 8 if base_price < 1 else 2),
+            "high": round(high_price, 8 if base_price < 1 else 2),
+            "low": round(low_price, 8 if base_price < 1 else 2),
+            "close": round(close_price, 8 if base_price < 1 else 2),
+            "volume": round(random.uniform(1000000, 50000000), 2)
+        })
+        
+        current_time += interval
+        price = close_price
+    
+    return candles
 
 
 @trade_room_router.get("/analysis/{symbol}")
