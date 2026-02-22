@@ -10,7 +10,7 @@ import DemoAuth from "./pages/DemoAuth";
 import Dashboard from "./pages/Dashboard";
 import TradeRoomV2 from "./pages/TradeRoomV2";
 import BrokerXray from "./pages/BrokerXray";
-import StrategyWall from "./pages/StrategyWall";
+import StrategyWall from "./pages/StrategyWallEnhanced";
 import StrategyDetail from "./pages/StrategyDetail";
 import PerformanceLab from "./pages/PerformanceLab";
 import LearningHub from "./pages/LearningHub";
