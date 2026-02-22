@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, LineChart, Search, GraduationCap, BarChart2,
-  X, ChevronRight, Wallet, Bell, Settings, LogOut, User, Menu, Home
+  X, ChevronRight, Wallet, Bell, Settings, LogOut, User, Menu, Home, Layers
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
