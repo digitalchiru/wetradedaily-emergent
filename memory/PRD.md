@@ -234,24 +234,53 @@ The following features use **demo/mock data**:
 
 ## Last Updated
 - **Date**: February 22, 2026
-- **Version**: 3.1.0
-- **Status**: Trade Room UI Restructured
+- **Version**: 3.2.0
+- **Status**: Broker X-Ray Enhanced with Real Data & Algorithms
 
-## Recent Changes (v3.1.0)
+## Recent Changes (v3.2.0)
 
-### Trade Room Layout Restructure
-- **Sidebar Navigation**: Converted hamburger menu to main app navigation
-  - Dashboard (Coming Soon)
-  - Trade Room (Active)
-  - Broker X-Ray
-  - Performance Lab (Coming Soon)
-  - Learning Hub (Coming Soon)
-  - Quick Actions (Wallet, Notifications, Settings, Sign Out)
-- **Inline Watchlist**: Moved watchlist from sidebar to horizontal bar near chart
-  - Compact pill-style symbol buttons
-  - Search toggle with filter functionality
-  - 24h stats on desktop (Volume, High, Low)
-- **Placeholder Pages**: Created "Coming Soon" pages for:
-  - `/dashboard` - Trading command center preview
-  - `/performance-lab` - Analytics features preview
-  - `/learning-hub` - SMC education preview
+### Sidebar Navigation Added to All Pages
+- Dashboard, Broker X-Ray, Performance Lab, Learning Hub now all have consistent sidebar navigation
+- Mobile-friendly with smooth slide-in animation
+- Includes user profile card, main menu, quick actions, and sign out
+
+### Broker X-Ray Enhanced
+1. **Real CFD Broker Data for Indian Traders**
+   - 11 brokers: IC Markets, Exness, XM, Pepperstone, FP Markets, FXTM, AvaTrade, HFM, FBS, OctaFX, FxPro
+   - Removed Indian stock brokers (Zerodha, Angel One) - CFD only now
+   - Real regulation info, trust scores, spreads, commissions
+   - MT5/MT4 server lists for each broker
+
+2. **Cost Calculator API**
+   - `/api/v1/broker-xray/calculate-costs` endpoint
+   - Real spread/commission/swap calculations
+   - Monthly cost as % of account
+
+3. **Strategy Edge Analysis API**
+   - `/api/v1/broker-xray/strategy-analysis` endpoint
+   - Calculates edge before/after broker costs
+   - Edge erosion percentage
+   - Breakeven win rate calculation
+   - Strategy viability check
+
+4. **Capital Requirements for Indian Traders**
+   - `/api/v1/broker-xray/capital-requirements` endpoint
+   - Starter/Comfortable/Professional levels
+   - INR conversion (₹83 rate)
+   - Realistic amounts for Indian retail traders
+
+5. **Volatility Behavior Section**
+   - Normal spread, Worst spread, NFP spread
+   - Stability score (execution consistency)
+
+6. **Risk Flags**
+   - High leverage warnings
+   - Regulation tier warnings
+   - Stability warnings
+
+7. **Removed**: Scaling Impact Check section (as requested)
+
+### MT5 Connection Status
+- Demo mode implemented
+- Real integration requires MetaApi (metaapi.cloud) API token
+- Server lists populated with real broker servers
