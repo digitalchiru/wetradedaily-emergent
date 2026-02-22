@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { LayoutDashboard, Bell, TrendingUp, Wallet, Activity, Calendar, Menu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { AppSidebar } from '@/components/layout/AppLayout';
+import { AppSidebar } from '@/components/shared/AppSidebar';
 
 export default function Dashboard() {
   const navigate = useNavigate();
