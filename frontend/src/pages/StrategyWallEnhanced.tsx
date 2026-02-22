@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import { 
   Shield, TrendingUp, Lock, Zap, Layers, GitCompare, Award, ArrowRight, 
   BarChart3, Download, RefreshCw, Clock, CheckCircle2, XCircle, AlertTriangle,
-  Cpu, Target, Activity, ChevronRight, ExternalLink
+  Cpu, Target, Activity, ChevronRight, ExternalLink, Menu
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import TickerBar from "@/components/trade-room/TickerBar";
 import { strategyVaultService, Strategy, License, VaultStats } from "@/services/strategyVault";
 import { EnhancedRequestAccessModal } from "@/components/vault/EnhancedRequestAccessModal";
+import { AppSidebar } from "@/components/shared/AppSidebar";
 import { cn } from "@/lib/utils";
 
 type Tab = "vault" | "compare" | "licenses";
