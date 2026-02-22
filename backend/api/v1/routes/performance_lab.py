@@ -359,7 +359,7 @@ def generate_ai_insights(trades: List[dict], metrics: OverviewMetrics, risk: Ris
         insights.append(AIInsight(
             type=InsightType.WARNING,
             title="Low R:R Ratio",
-            description=f"Your R:R drops below 1.2 after consecutive losses — consider pausing after loss streaks.",
+            description="Your R:R drops below 1.2 after consecutive losses — consider pausing after loss streaks.",
             action="Set a rule to stop trading after 3 consecutive losses"
         ))
     
