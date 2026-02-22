@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { BarChart2, TrendingUp, Target, Calendar, Award, PieChart, Activity, Menu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { AppSidebar } from '@/components/layout/AppLayout';
+import { AppSidebar } from '@/components/shared/AppSidebar';
 
 export default function PerformanceLab() {
   const navigate = useNavigate();
