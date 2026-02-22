@@ -32,8 +32,7 @@ const navItems = [
     label: 'Dashboard', 
     icon: LayoutDashboard, 
     path: '/dashboard',
-    description: 'Overview & analytics',
-    badge: 'Soon'
+    description: 'Overview & analytics'
   },
   { 
     id: 'trade-room', 
