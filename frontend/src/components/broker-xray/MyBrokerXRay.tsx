@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import {
   Shield, RefreshCw, AlertTriangle, TrendingDown,
-  Activity, BarChart2, Zap, ChevronRight, CheckCircle
+  Activity, BarChart2, Zap, ChevronRight, CheckCircle,
+  Link2, ExternalLink, HelpCircle, Server, Lock
 } from "lucide-react";
+import brokerXrayService, { Broker, TradingStats, MT5ConnectionResponse } from "@/services/brokerXray";
 
 // ─── Demo data (simulates parsed MT5 data) ──────────────────────────────────
 const DEMO_TRADES = Array.from({ length: 120 }, (_, i) => {
@@ -112,11 +114,8 @@ const SectionTitle = ({ icon: Icon, title }: { icon: React.ElementType; title: s
   </div>
 );
 
-// ─── Broker list for connection ──────────────────────────────────────────────
-const BROKERS = ["IC Markets", "Exness", "XM", "Pepperstone", "FXTM", "HotForex", "FxPro", "IG Markets", "Zerodha", "Other"];
-
 // ─── Dashboard ──────────────────────────────────────────────────────────────
-const Dashboard = () => {
+const Dashboard = ({ connectionInfo }: { connectionInfo: MT5ConnectionResponse }) => {
   const [visible, setVisible] = useState(false);
   useEffect(() => { const t = setTimeout(() => setVisible(true), 60); return () => clearTimeout(t); }, []);
 
@@ -128,17 +127,39 @@ const Dashboard = () => {
       {/* Header bar */}
       <div className="glass-card p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-foreground">MyBroker X-Ray</h2>
+          <h2 className="text-sm sm:text-base font-bold text-foreground">My Broker X-Ray</h2>
           <p className="text-[10px] sm:text-xs text-muted-foreground">Your complete trading activity & broker cost audit in one place.</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="px-2.5 py-1 rounded-full text-[10px] font-semibold flex items-center gap-1.5 bg-primary/15 text-primary">
             <Activity className="w-3 h-3" />
-            MT5 · Connected
+            {connectionInfo.account_info?.server || "MT5"} · Connected
           </div>
-          <span className="text-[10px] text-muted-foreground">Last synced: {new Date().toLocaleDateString()}</span>
+          <span className="text-[10px] text-muted-foreground">Account: {connectionInfo.account_info?.login}</span>
         </div>
       </div>
+
+      {/* Demo Mode Banner */}
+      <div className="bg-chart-yellow/10 border border-chart-yellow/30 rounded-xl p-3 flex items-start gap-2.5">
+        <AlertTriangle className="w-4 h-4 text-chart-yellow shrink-0 mt-0.5" />
+        <div>
+          <p className="text-xs font-semibold text-chart-yellow">Demo Mode Active</p>
+          <p className="text-[10px] text-muted-foreground">Showing simulated trading data. Connect with real credentials to see your actual performance.</p>
+        </div>
+      </div>
+
+      {/* Account Summary */}
+      {connectionInfo.account_info && (
+        <div className="glass-card p-3 sm:p-4 animate-fade-in">
+          <SectionTitle icon={Shield} title="Account Summary" />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <StatCard label="Balance" value={`$${connectionInfo.account_info.balance.toLocaleString()}`} highlight="green" />
+            <StatCard label="Equity" value={`$${connectionInfo.account_info.equity.toLocaleString()}`} />
+            <StatCard label="Free Margin" value={`$${connectionInfo.account_info.free_margin.toLocaleString()}`} />
+            <StatCard label="Profit" value={`$${connectionInfo.account_info.profit.toLocaleString()}`} highlight={connectionInfo.account_info.profit >= 0 ? "green" : "red"} />
+          </div>
+        </div>
+      )}
 
       {/* Trading Summary */}
       <div className="glass-card p-3 sm:p-4 animate-fade-in">
@@ -261,96 +282,244 @@ const Dashboard = () => {
   );
 };
 
-// ─── Connection Form (inline, no popup) ──────────────────────────────────────
+// ─── Connection Form ─────────────────────────────────────────────────────────
 
-const ConnectionForm = ({ onConnect }: { onConnect: () => void }) => {
-  const [broker, setBroker] = useState("");
+const ConnectionForm = ({ onConnect }: { onConnect: (response: MT5ConnectionResponse) => void }) => {
+  const [brokers, setBrokers] = useState<Broker[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedBroker, setSelectedBroker] = useState<Broker | null>(null);
+  const [selectedServer, setSelectedServer] = useState("");
   const [accountId, setAccountId] = useState("");
   const [investorPassword, setInvestorPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [showHelp, setShowHelp] = useState(false);
 
-  const canSubmit = broker && accountId.trim().length >= 4 && investorPassword.trim().length >= 4;
+  useEffect(() => {
+    const fetchBrokers = async () => {
+      try {
+        const response = await brokerXrayService.getSuggestedBrokers({ page_size: 50 });
+        // Filter to only MT5/MT4 supported brokers
+        const mt5Brokers = response.brokers.filter(b => b.mt5_servers.length > 0 || b.mt4_servers.length > 0);
+        setBrokers(mt5Brokers);
+      } catch (err) {
+        console.error("Failed to fetch brokers:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchBrokers();
+  }, []);
 
-  const handleSubmit = () => {
-    if (!canSubmit) return;
-    setLoading(true);
-    setTimeout(() => { setLoading(false); onConnect(); }, 1400);
+  const allServers = selectedBroker 
+    ? [...selectedBroker.mt5_servers, ...selectedBroker.mt4_servers] 
+    : [];
+
+  const canSubmit = selectedBroker && selectedServer && accountId.trim().length >= 4 && investorPassword.trim().length >= 4;
+
+  const handleSubmit = async () => {
+    if (!canSubmit || !selectedBroker) return;
+    setConnecting(true);
+    setError(null);
+
+    try {
+      const response = await brokerXrayService.connectMT5Account({
+        broker_name: selectedBroker.name,
+        server: selectedServer,
+        account_id: accountId,
+        investor_password: investorPassword,
+      });
+
+      if (response.success) {
+        onConnect(response);
+      } else {
+        setError(response.message);
+      }
+    } catch (err) {
+      setError("Connection failed. Please check your credentials and try again.");
+    } finally {
+      setConnecting(false);
+    }
   };
 
-  const inputClass = "w-full h-10 rounded-lg border border-border bg-secondary/50 text-foreground text-sm px-3 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all";
+  const inputClass = "w-full h-11 rounded-xl border border-border bg-secondary/50 text-foreground text-sm px-4 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all";
+  const selectClass = "w-full h-11 rounded-xl border border-border bg-secondary/50 text-foreground text-sm px-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all appearance-none cursor-pointer";
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[65vh] animate-fade-in">
+        <div className="glass-card p-8 text-center">
+          <RefreshCw className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
+          <p className="text-sm text-muted-foreground">Loading brokers...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex items-center justify-center min-h-[65vh] animate-fade-in px-4">
-      <div className="glass-card p-6 sm:p-8 max-w-md w-full">
-        <div className="flex items-center gap-3 mb-5">
+    <div className="flex items-center justify-center min-h-[65vh] animate-fade-in px-4 py-6">
+      <div className="glass-card p-6 sm:p-8 max-w-lg w-full">
+        {/* Header */}
+        <div className="flex items-start gap-3 mb-6">
           <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
-            <Shield className="w-6 h-6 text-primary" />
+            <Link2 className="w-6 h-6 text-primary" />
           </div>
-          <div>
-            <h2 className="text-base sm:text-lg font-bold text-foreground">Connect Your MT5 Account</h2>
-            <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
-              Link your broker to access your personal trading audit dashboard.
+          <div className="flex-1">
+            <h2 className="text-lg sm:text-xl font-bold text-foreground">Connect Your Trading Account</h2>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mt-1">
+              Link your MT5/MT4 broker account to analyze your trading performance and costs.
             </p>
           </div>
         </div>
 
-        <div className="space-y-4">
-          {/* Broker */}
-          <div>
-            <label className="block text-xs font-semibold text-foreground mb-1.5">Broker Name</label>
-            <select
-              value={broker}
-              onChange={e => setBroker(e.target.value)}
-              className={inputClass}
+        {/* Help Section */}
+        <button
+          onClick={() => setShowHelp(!showHelp)}
+          className="w-full mb-4 flex items-center justify-between bg-chart-blue/5 border border-chart-blue/20 rounded-xl p-3 text-left hover:bg-chart-blue/10 transition-colors"
+        >
+          <div className="flex items-center gap-2">
+            <HelpCircle className="w-4 h-4 text-chart-blue" />
+            <span className="text-xs font-medium text-chart-blue">How does this work?</span>
+          </div>
+          <ChevronRight className={`w-4 h-4 text-chart-blue transition-transform ${showHelp ? "rotate-90" : ""}`} />
+        </button>
+
+        {showHelp && (
+          <div className="mb-5 bg-secondary/30 border border-border/50 rounded-xl p-4 space-y-3 animate-fade-in">
+            <div className="flex items-start gap-2.5">
+              <Lock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold text-foreground">Read-Only Access</p>
+                <p className="text-[10px] text-muted-foreground">We use your investor password which only allows viewing — no trading actions can be performed.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Server className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold text-foreground">Where to find credentials</p>
+                <p className="text-[10px] text-muted-foreground">Open MT5/MT4 → File → Login → Your login ID and investor password are shown there.</p>
+              </div>
+            </div>
+            <a 
+              href="https://www.mql5.com/en/articles/280" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-[10px] text-primary hover:underline"
             >
-              <option value="">Select your broker</option>
-              {BROKERS.map(b => <option key={b} value={b}>{b}</option>)}
+              <ExternalLink className="w-3 h-3" />
+              Learn more about investor passwords
+            </a>
+          </div>
+        )}
+
+        {/* Error Message */}
+        {error && (
+          <div className="mb-4 flex items-start gap-2.5 bg-destructive/10 border border-destructive/30 rounded-xl p-3 animate-fade-in">
+            <AlertTriangle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
+            <p className="text-xs text-destructive">{error}</p>
+          </div>
+        )}
+
+        {/* Form */}
+        <div className="space-y-4">
+          {/* Broker Selection */}
+          <div>
+            <label className="block text-xs font-semibold text-foreground mb-2">Select Broker</label>
+            <select
+              value={selectedBroker?.id || ""}
+              onChange={(e) => {
+                const broker = brokers.find(b => b.id === e.target.value);
+                setSelectedBroker(broker || null);
+                setSelectedServer("");
+              }}
+              className={selectClass}
+              data-testid="broker-select"
+            >
+              <option value="">Choose your broker</option>
+              {brokers.map(broker => (
+                <option key={broker.id} value={broker.id}>
+                  {broker.name} ({broker.mt5_servers.length > 0 ? "MT5" : "MT4"})
+                </option>
+              ))}
             </select>
           </div>
 
+          {/* Server Selection */}
+          {selectedBroker && (
+            <div className="animate-fade-in">
+              <label className="block text-xs font-semibold text-foreground mb-2">Select Server</label>
+              <select
+                value={selectedServer}
+                onChange={(e) => setSelectedServer(e.target.value)}
+                className={selectClass}
+                data-testid="server-select"
+              >
+                <option value="">Choose server</option>
+                {selectedBroker.mt5_servers.map(server => (
+                  <option key={server} value={server}>{server} (MT5)</option>
+                ))}
+                {selectedBroker.mt4_servers.map(server => (
+                  <option key={server} value={server}>{server} (MT4)</option>
+                ))}
+              </select>
+              {allServers.length === 0 && (
+                <p className="text-[10px] text-muted-foreground mt-1.5">
+                  This broker doesn't have MT5/MT4 servers configured yet.
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Account ID */}
           <div>
-            <label className="block text-xs font-semibold text-foreground mb-1.5">MT5 Account ID</label>
+            <label className="block text-xs font-semibold text-foreground mb-2">Account ID / Login</label>
             <input
               type="text"
               placeholder="e.g. 51234567"
               value={accountId}
               onChange={e => setAccountId(e.target.value)}
               className={inputClass}
+              data-testid="account-id-input"
             />
           </div>
 
           {/* Investor Password */}
           <div>
-            <label className="block text-xs font-semibold text-foreground mb-1.5">Investor Password</label>
+            <label className="block text-xs font-semibold text-foreground mb-2">Investor Password</label>
             <input
               type="password"
-              placeholder="Your MT5 investor (read-only) password"
+              placeholder="Your read-only investor password"
               value={investorPassword}
               onChange={e => setInvestorPassword(e.target.value)}
               className={inputClass}
+              data-testid="investor-password-input"
             />
             <p className="text-[10px] text-muted-foreground mt-1.5">
-              This is the read-only password from your MT5 terminal. It allows viewing trades without placing orders.
+              This is the read-only password. It cannot place trades — only view your account.
             </p>
           </div>
         </div>
 
+        {/* Submit Button */}
         <button
           onClick={handleSubmit}
-          disabled={!canSubmit || loading}
-          className="w-full mt-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          disabled={!canSubmit || connecting}
+          className="w-full mt-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          data-testid="connect-broker-btn"
         >
-          {loading ? (
-            <><RefreshCw className="w-4 h-4 animate-spin" /> Connecting…</>
+          {connecting ? (
+            <><RefreshCw className="w-4 h-4 animate-spin" /> Connecting...</>
           ) : (
-            <><ChevronRight className="w-4 h-4" /> Connect Broker</>
+            <><Link2 className="w-4 h-4" /> Connect Account</>
           )}
         </button>
 
-        <p className="text-center text-[10px] text-muted-foreground mt-3">
-          Demo mode — any details grant access to the prototype dashboard
-        </p>
+        {/* Demo Mode Note */}
+        <div className="mt-4 p-3 bg-secondary/30 border border-border/50 rounded-xl">
+          <p className="text-[10px] text-center text-muted-foreground">
+            <span className="text-chart-yellow font-semibold">Demo Mode:</span> Any valid-looking credentials will connect you to the demo dashboard. Real MT5 integration requires MetaApi setup.
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -359,13 +528,13 @@ const ConnectionForm = ({ onConnect }: { onConnect: () => void }) => {
 // ─── Main Component ─────────────────────────────────────────────────────────
 
 const MyBrokerXRay = () => {
-  const [connected, setConnected] = useState(false);
+  const [connectionInfo, setConnectionInfo] = useState<MT5ConnectionResponse | null>(null);
 
-  if (!connected) {
-    return <ConnectionForm onConnect={() => setConnected(true)} />;
+  if (!connectionInfo) {
+    return <ConnectionForm onConnect={setConnectionInfo} />;
   }
 
-  return <Dashboard />;
+  return <Dashboard connectionInfo={connectionInfo} />;
 };
 
 export default MyBrokerXRay;
