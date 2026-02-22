@@ -481,6 +481,8 @@ class SMCAnalyzer:
                 mitigated = df['close'].iloc[ob_idx+1:].max() > ob_high if ob_idx+1 < len(df) else False
                 
                 if not mitigated and ob_high > current_price:
+                    ts = df.index[ob_idx]
+                    ts_str = ts.isoformat() if hasattr(ts, 'isoformat') else str(ts)
                     order_blocks.append(OrderBlock(
                         type="bearish",
                         high=round(ob_high, 2),
@@ -488,7 +490,7 @@ class SMCAnalyzer:
                         strength="strong" if impulse_strength > 2.5 else "medium" if impulse_strength > 2 else "weak",
                         impulse_strength=round(impulse_strength, 2),
                         mitigated=mitigated,
-                        timestamp=df.index[ob_idx] if hasattr(df.index[ob_idx], 'isoformat') else datetime.utcnow()
+                        timestamp=ts_str
                     ))
         
         # Sort by impulse strength
