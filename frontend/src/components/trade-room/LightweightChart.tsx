@@ -125,7 +125,10 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
 
   // Fetch and update data when symbol or timeframe changes
   useEffect(() => {
-    if (!candleSeriesRef.current || !volumeSeriesRef.current) return;
+    // Don't fetch until chart is initialized
+    if (!chartRef.current) {
+      return;
+    }
 
     const fetchData = async () => {
       setLoading(true);
@@ -134,6 +137,11 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
       try {
         const response = await tradeRoomService.getOHLC(symbol, timeframe, 300);
         const candles = response.candles;
+
+        if (!candles || candles.length === 0) {
+          setError('No data available');
+          return;
+        }
 
         // Format for Lightweight Charts
         const candleData: CandlestickData<Time>[] = candles.map((c: OHLCCandle) => ({
@@ -150,8 +158,13 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
           color: c.close >= c.open ? 'rgba(34, 197, 94, 0.5)' : 'rgba(239, 68, 68, 0.5)',
         }));
 
-        candleSeriesRef.current?.setData(candleData);
-        volumeSeriesRef.current?.setData(volumeData);
+        // Use refs to set data
+        if (candleSeriesRef.current) {
+          candleSeriesRef.current.setData(candleData);
+        }
+        if (volumeSeriesRef.current) {
+          volumeSeriesRef.current.setData(volumeData);
+        }
 
         // Fit content
         chartRef.current?.timeScale().fitContent();
@@ -161,19 +174,23 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
           onPriceUpdate(candles[candles.length - 1].close);
         }
       } catch (err: any) {
-        setError(err.message);
+        setError(err.message || 'Failed to load chart data');
         console.error('Failed to fetch chart data:', err);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchData();
+    // Small delay to ensure chart is fully initialized
+    const timeoutId = setTimeout(fetchData, 100);
 
     // Refresh data periodically
     const interval = setInterval(fetchData, 30000); // Every 30 seconds
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timeoutId);
+      clearInterval(interval);
+    };
   }, [symbol, timeframe, onPriceUpdate]);
 
   return (
