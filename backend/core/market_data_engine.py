@@ -539,7 +539,7 @@ class MarketDataEngine:
     
     def __init__(self, redis_url: str = "redis://localhost", twelve_data_key: str = ""):
         self.redis_url = redis_url
-        self.redis: Optional[aioredis.Redis] = None
+        self.redis: Optional[redis.Redis] = None
         self.subscription_manager = SubscriptionManager()
         self.smc_engine = SMCAnalysisEngine()
         
