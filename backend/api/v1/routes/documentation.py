@@ -692,7 +692,7 @@ async def get_documentation_html():
 </html>
 """
 
-@docs_router.get("/docs/raw", response_class=PlainTextResponse)
+@docs_router.get("/documentation/raw", response_class=PlainTextResponse)
 async def get_documentation_raw():
     """Serve documentation as raw markdown (for AI crawlers)"""
     return PRODUCT_DOCUMENTATION
