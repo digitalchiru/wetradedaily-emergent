@@ -128,6 +128,7 @@ app.include_router(user_accounts_router, prefix="/api/v1")
 app.include_router(strategy_vault_router, prefix="/api/v1")
 app.include_router(performance_lab_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
+app.include_router(profile_router, prefix="/api/v1")
 
 # Root endpoint
 @app.get("/api")
