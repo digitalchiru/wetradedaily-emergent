@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Search, LineChart, Users, Menu } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { AppSidebar } from "@/components/layout/AppLayout";
+import { AppSidebar } from "@/components/shared/AppSidebar";
 import SuggestedBrokers from "@/components/broker-xray/SuggestedBrokers";
 import MyBrokerXRay from "@/components/broker-xray/MyBrokerXRay";
 import TradeCommunity from "@/components/broker-xray/TradeCommunity";
