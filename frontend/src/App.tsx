@@ -15,6 +15,7 @@ import StrategyDetail from "./pages/StrategyDetail";
 import AdminPanel from "./pages/AdminPanel";
 import PerformanceLab from "./pages/PerformanceLab";
 import LearningHub from "./pages/LearningHub";
+import ProfilePage from "./pages/ProfilePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
