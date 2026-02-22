@@ -268,7 +268,8 @@ async def exchange_session(
             "two_factor_secret": None
         }
         await db.users.insert_one(user_doc)
-        del user_doc["_id"] if "_id" in user_doc else None
+        if "_id" in user_doc:
+            del user_doc["_id"]
     
     # Check if 2FA is enabled
     if user_doc.get("two_factor_enabled"):
