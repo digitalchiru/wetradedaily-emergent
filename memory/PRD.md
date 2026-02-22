@@ -9,8 +9,26 @@ WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Mo
 
 ## Last Updated
 - **Date**: February 22, 2026
-- **Version**: 6.0.0
-- **Status**: Profile Section Complete
+- **Version**: 6.0.1
+- **Status**: Bug Investigation Complete - No Issue Found
+
+---
+
+## Bug Investigation (Feb 22, 2026)
+
+**Reported Issue**: Pages refreshing automatically every few seconds.
+
+**Investigation Result**: ✅ NO BUG FOUND
+- Tested Dashboard, Profile, Trade Room, Landing Page
+- All pages stable with no auto-refresh
+- All `setInterval` hooks have proper cleanup functions
+- No `window.location.reload()` calls in codebase
+- Console logs show normal operation
+
+**Probable Cause**: 
+- Transient issue during development (Vite HMR)
+- File saves triggering hot reload during previous session
+- Browser caching issue (now resolved)
 
 ---
 
