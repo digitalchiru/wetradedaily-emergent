@@ -3,23 +3,29 @@
  * Track and analyze trading performance
  */
 
-import { BarChart2, ArrowLeft, TrendingUp, Target, Calendar, Award, PieChart, Activity } from 'lucide-react';
+import { useState } from "react";
+import { BarChart2, TrendingUp, Target, Calendar, Award, PieChart, Activity, Menu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { AppSidebar } from '@/components/layout/AppLayout';
 
 export default function PerformanceLab() {
   const navigate = useNavigate();
+  const [showSidebar, setShowSidebar] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
+      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} />
+      
       {/* Header */}
-      <header className="border-b border-border/30 bg-card/50 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 border-b border-border/30 bg-card/80 backdrop-blur-sm">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => navigate('/trade-room')}
-              className="p-2 rounded-lg hover:bg-muted/50 transition-colors"
+              onClick={() => setShowSidebar(true)}
+              className="p-2 -ml-2 rounded-lg hover:bg-muted/50 transition-colors"
+              data-testid="sidebar-toggle"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-chart-purple flex items-center justify-center">
@@ -51,7 +57,7 @@ export default function PerformanceLab() {
             onClick={() => navigate('/trade-room')}
             className="px-4 py-2 rounded-lg bg-chart-purple text-white text-sm font-medium hover:opacity-90 transition-opacity"
           >
-            Back to Trade Room
+            Go to Trade Room
           </button>
         </div>
 
