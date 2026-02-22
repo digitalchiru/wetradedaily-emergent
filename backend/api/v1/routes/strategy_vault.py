@@ -280,6 +280,8 @@ async def get_my_licenses(
         if expires_at:
             if isinstance(expires_at, str):
                 expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+            elif isinstance(expires_at, datetime) and expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
             days_left = (expires_at - now).days
             lic["days_remaining"] = max(0, days_left)
             if days_left <= 0:
