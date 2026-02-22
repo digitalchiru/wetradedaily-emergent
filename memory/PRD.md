@@ -3,7 +3,7 @@
 ## Overview
 WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Money Concepts (SMC) analysis.
 
-## Current Status: Broker X-Ray Feature Complete ✅
+## Current Status: Strategy Vault Feature Complete ✅
 
 ---
 
@@ -15,8 +15,8 @@ WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Mo
 ├── backend/
 │   ├── api/v1/
 │   │   ├── middleware/     # Auth, rate limiting
-│   │   ├── models/         # Pydantic models (user.py, broker.py, etc.)
-│   │   └── routes/         # API endpoints (auth.py, broker_xray.py, etc.)
+│   │   ├── models/         # Pydantic models (user.py, broker.py, strategy_vault.py, etc.)
+│   │   └── routes/         # API endpoints (auth.py, broker_xray.py, strategy_vault.py, etc.)
 │   ├── core/               # Config, settings
 │   ├── db/                 # MongoDB connection
 │   ├── services/           # Business logic (smc_analyzer.py)
@@ -30,6 +30,10 @@ WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Mo
         │   │   ├── SuggestedBrokers.tsx   # Broker analysis & cost calculator
         │   │   ├── MyBrokerXRay.tsx       # MT5 connection & dashboard
         │   │   └── TradeCommunity.tsx     # Community feed
+        │   ├── vault/              # Strategy Vault components
+        │   │   ├── EnhancedRequestAccessModal.tsx  # Request access form
+        │   │   ├── AlgoCard.tsx    # Strategy card component
+        │   │   └── MetricCard.tsx  # Metric display component
         │   ├── auth/               # Auth components
         │   ├── landing/            # Landing page sections
         │   └── ui/                 # Shadcn components
@@ -38,7 +42,9 @@ WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Mo
         │   ├── mockData.ts         # Demo data service
         │   ├── api.ts              # API client
         │   ├── tradeRoom.ts        # Trade room API service
-        │   └── brokerXray.ts       # Broker X-Ray API service
+        │   ├── brokerXray.ts       # Broker X-Ray API service
+        │   ├── strategyVault.ts    # Strategy Vault API service
+        │   └── userAccounts.ts     # User accounts API service
         │
         ├── types/
         │   └── tradeRoom.ts        # TypeScript interfaces
@@ -48,6 +54,8 @@ WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Mo
         │   ├── DemoAuth.tsx        # Demo Login/Signup
         │   ├── TradeRoomV2.tsx     # Main trade room
         │   ├── BrokerXray.tsx      # Broker X-Ray page
+        │   ├── StrategyWallEnhanced.tsx  # Strategy Vault page
+        │   └── AdminPanel.tsx      # Admin dashboard
         │   └── ...other pages
         │
         └── hooks/                  # Custom React hooks
