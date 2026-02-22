@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createChart, IChartApi, ISeriesApi, CandlestickData, Time } from 'lightweight-charts';
+import { createChart, IChartApi, ISeriesApi, CandlestickData, Time, CandlestickSeriesPartialOptions, HistogramSeriesPartialOptions } from 'lightweight-charts';
 import { tradeRoomService, OHLCCandle } from '@/services/tradeRoom';
 
 interface LightweightChartProps {
@@ -67,24 +67,28 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
       },
     });
 
-    // Candlestick series
-    const candleSeries = chart.addCandlestickSeries({
+    // Candlestick series - using v5 createSeries API
+    const candleSeriesOptions: CandlestickSeriesPartialOptions = {
       upColor: '#22c55e',
       downColor: '#ef4444',
       borderUpColor: '#22c55e',
       borderDownColor: '#ef4444',
       wickUpColor: '#22c55e',
       wickDownColor: '#ef4444',
-    });
+    };
+    
+    const candleSeries = chart.addCandlestickSeries(candleSeriesOptions);
 
     // Volume series
-    const volumeSeries = chart.addHistogramSeries({
+    const volumeSeriesOptions: HistogramSeriesPartialOptions = {
       color: '#26a69a',
       priceFormat: {
         type: 'volume',
       },
       priceScaleId: '',
-    });
+    };
+    
+    const volumeSeries = chart.addHistogramSeries(volumeSeriesOptions);
 
     volumeSeries.priceScale().applyOptions({
       scaleMargins: {
