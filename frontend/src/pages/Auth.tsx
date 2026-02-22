@@ -89,6 +89,31 @@ const Auth = () => {
     setMode(newMode);
   };
 
+  // Google OAuth handler using Supabase
+  const handleGoogleSignIn = async () => {
+    setIsSubmitting(true);
+    setFormError(null);
+    
+    try {
+      // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+      const redirectUrl = window.location.origin + '/trade-room';
+      
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: redirectUrl,
+        },
+      });
+      
+      if (error) throw error;
+      
+      trackConversion("google_signin_start");
+    } catch (err: any) {
+      setFormError(err.message || "Failed to sign in with Google");
+      setIsSubmitting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
