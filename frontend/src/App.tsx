@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DemoAuthProvider } from "@/contexts/DemoAuthContext";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
+import { MobileBottomNav } from "@/components/shared/MobileBottomNav";
 import Index from "./pages/Index";
 import DemoAuth from "./pages/DemoAuth";
 import Dashboard from "./pages/Dashboard";
