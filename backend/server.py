@@ -114,6 +114,7 @@ from api.v1.routes.user_accounts import user_accounts_router
 from api.v1.routes.strategy_vault import strategy_vault_router
 from api.v1.routes.performance_lab import performance_lab_router
 from api.v1.routes.dashboard import dashboard_router
+from api.v1.routes.user_profile import profile_router
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
