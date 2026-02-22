@@ -61,8 +61,7 @@ const navItems = [
     label: 'Performance Lab', 
     icon: BarChart2, 
     path: '/performance-lab',
-    description: 'Track your performan...',
-    badge: 'Soon'
+    description: 'Trading journal & risk intel'
   },
   { 
     id: 'learning-hub', 
