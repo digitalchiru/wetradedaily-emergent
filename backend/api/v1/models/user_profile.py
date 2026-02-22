@@ -221,4 +221,4 @@ class OnboardingQuestion(BaseModel):
 
 class OnboardingResponse(BaseModel):
     question_id: str
-    value: any
+    value: Any
