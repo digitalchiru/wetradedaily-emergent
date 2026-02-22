@@ -40,7 +40,7 @@ export function MobileWatchlist({
   // Mobile collapsed view - horizontal scroll
   if (isCollapsed) {
     return (
-      <div className="bg-card/50 border-b border-border/30">
+      <div className="bg-[#0d1117] border-b border-border/30">
         {/* Collapse Header */}
         <button
           onClick={onToggleCollapse}
@@ -61,8 +61,8 @@ export function MobileWatchlist({
                 'flex-shrink-0 px-3 py-2 rounded-lg border transition-all',
                 'min-w-[100px] text-left',
                 selectedSymbol === item.symbol
-                  ? 'bg-primary/10 border-primary/50'
-                  : 'bg-card/30 border-border/30 hover:border-border/60'
+                  ? 'bg-primary/20 border-primary/50'
+                  : 'bg-[#161b22] border-border/40 hover:border-border/60'
               )}
               data-testid={`watchlist-item-${item.symbol}`}
             >
@@ -83,7 +83,7 @@ export function MobileWatchlist({
   // Full expanded view
   return (
     <div 
-      className="flex flex-col h-full bg-card/30 border-r border-border/30"
+      className="flex flex-col h-full bg-[#0d1117] border-r border-border/30"
       data-testid="watchlist-panel"
     >
       {/* Header */}
