@@ -4,10 +4,9 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { DemoAuthProvider } from "@/contexts/DemoAuthContext";
 import Index from "./pages/Index";
-import Auth from "./pages/Auth";
+import DemoAuth from "./pages/DemoAuth";
 import TradeRoomV2 from "./pages/TradeRoomV2";
 import BrokerXray from "./pages/BrokerXray";
 import StrategyWall from "./pages/StrategyWall";
@@ -24,59 +23,26 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <AuthProvider>
+        <DemoAuthProvider>
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<Auth />} />
+            <Route path="/auth" element={<DemoAuth />} />
             
-            {/* Trade Room - temporarily public for demo */}
+            {/* Trade Room - public for demo access */}
             <Route path="/trade-room" element={<TradeRoomV2 />} />
-            <Route
-              path="/broker-xray"
-              element={
-                <ProtectedRoute requireSubscription={true}>
-                  <BrokerXray />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/strategy-wall"
-              element={
-                <ProtectedRoute requireSubscription={true}>
-                  <StrategyWall />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/strategy-wall/:id"
-              element={
-                <ProtectedRoute requireSubscription={true}>
-                  <StrategyDetail />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/performance-lab"
-              element={
-                <ProtectedRoute requireSubscription={true}>
-                  <PerformanceLab />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/learning-hub"
-              element={
-                <ProtectedRoute requireSubscription={true}>
-                  <LearningHub />
-                </ProtectedRoute>
-              }
-            />
+            
+            {/* Other feature routes - public for now */}
+            <Route path="/broker-xray" element={<BrokerXray />} />
+            <Route path="/strategy-wall" element={<StrategyWall />} />
+            <Route path="/strategy-wall/:id" element={<StrategyDetail />} />
+            <Route path="/performance-lab" element={<PerformanceLab />} />
+            <Route path="/learning-hub" element={<LearningHub />} />
             
             {/* Catch-all Route */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </AuthProvider>
+        </DemoAuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
