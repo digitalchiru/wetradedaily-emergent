@@ -686,7 +686,7 @@ async def get_documentation_html():
     
     <footer style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: #666;">
         <p>WeTradeDaily Documentation • Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}</p>
-        <p><a href="/">Back to App</a> • <a href="/api/v1/health">API Health</a> • <a href="/docs/raw">Raw Markdown</a></p>
+        <p><a href="/">Back to App</a> • <a href="/api/v1/health">API Health</a> • <a href="/api/documentation/raw">Raw Markdown</a></p>
     </footer>
 </body>
 </html>
