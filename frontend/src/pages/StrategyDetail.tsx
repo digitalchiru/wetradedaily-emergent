@@ -126,7 +126,7 @@ const StrategyDetail = () => {
             </p>
           </div>
 
-          <RequestAccessModal open={requestOpen} onOpenChange={setRequestOpen} algoName={algo.name} />
+          <EnhancedRequestAccessModal open={requestOpen} onOpenChange={setRequestOpen} strategyId={algo.id} strategyName={algo.name} />
         </div>
       </div>
     </div>
