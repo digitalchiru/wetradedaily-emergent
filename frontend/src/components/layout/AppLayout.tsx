@@ -77,7 +77,7 @@ export function AppLayout({ children, title, showHeader = true, headerContent }:
       
       {headerContent}
       
-      <main>
+      <main className="pb-20 md:pb-0">
         {children}
       </main>
     </div>
