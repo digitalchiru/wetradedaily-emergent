@@ -560,7 +560,7 @@ class MarketDataEngine:
         """Start the market data engine"""
         try:
             # Connect to Redis
-            self.redis = await aioredis.from_url(self.redis_url)
+            self.redis = redis.from_url(self.redis_url)
             logger.info("Connected to Redis")
             
             # Initialize Binance
