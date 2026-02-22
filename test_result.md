@@ -317,7 +317,7 @@ agent_communication:
       • Auth Endpoints ✅ - Proper 401 responses for unauthenticated requests
       
       Backend is production-ready with:
-      - All endpoints responding correctly via https://insights-lab-3.preview.emergentagent.com/api
+      - All endpoints responding correctly via https://smc-analyzer-preview.preview.emergentagent.com/api
       - MongoDB database connected and healthy
       - Authentication middleware working correctly
       - Mock market data generating realistic price movements
