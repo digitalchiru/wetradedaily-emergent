@@ -22,7 +22,7 @@ class SwingPoint:
     index: int
     price: float
     type: str  # 'high' or 'low'
-    timestamp: datetime
+    timestamp: str  # ISO format string
 
 @dataclass
 class MarketStructureResult:
