@@ -385,17 +385,14 @@ async def get_market_ticker():
     engine = await get_market_data_engine()
     tickers = []
     
-    # Fetch from Binance
+    # Fetch from Binance (crypto)
     if engine.binance and engine.binance.client:
         try:
             all_tickers = await engine.binance.client.get_all_tickers()
-            
-            # Filter to our supported symbols
             supported = {s["symbol"] for s in CRYPTO_SYMBOLS}
             
             for ticker in all_tickers:
                 if ticker["symbol"] in supported:
-                    # Get 24h stats
                     try:
                         stats = await engine.binance.client.get_ticker(symbol=ticker["symbol"])
                         tickers.append({
@@ -415,7 +412,26 @@ async def get_market_ticker():
                             "market_type": "crypto"
                         })
         except Exception as e:
-            logger.error(f"Failed to fetch tickers: {e}")
+            logger.warning(f"Binance tickers failed: {e}")
+    
+    # Fetch from Twelve Data (forex)
+    if TWELVE_DATA_API_KEY:
+        for sym_info in FOREX_SYMBOLS:
+            try:
+                quote = await fetch_twelve_data_quote(sym_info["symbol"])
+                if quote and "price" in quote:
+                    tickers.append({
+                        "symbol": sym_info["symbol"],
+                        "name": sym_info["name"],
+                        "price": float(quote["price"]),
+                        "change_24h": float(quote.get("change", 0)),
+                        "change_percent": float(quote.get("percent_change", 0)),
+                        "high_24h": float(quote.get("high", 0)),
+                        "low_24h": float(quote.get("low", 0)),
+                        "market_type": "forex"
+                    })
+            except Exception as e:
+                logger.warning(f"Twelve Data ticker failed for {sym_info['symbol']}: {e}")
     
     return {
         "tickers": tickers,
