@@ -1,46 +1,88 @@
 import { useState } from "react";
-import { Search, Shield, Users } from "lucide-react";
-import TickerBar from "@/components/trade-room/TickerBar";
+import { Search, LineChart, Users, Menu } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import { AppSidebar } from "@/components/layout/AppLayout";
 import SuggestedBrokers from "@/components/broker-xray/SuggestedBrokers";
 import MyBrokerXRay from "@/components/broker-xray/MyBrokerXRay";
 import TradeCommunity from "@/components/broker-xray/TradeCommunity";
 
+type TabType = "suggested" | "myxray" | "community";
+
 const tabs = [
-  { id: "suggested", label: "Suggested Brokers", icon: Search },
-  { id: "myxray", label: "My Broker X-Ray", icon: Shield },
-  { id: "community", label: "Trade Community", icon: Users },
+  { id: "suggested" as const, label: "Suggested Brokers", icon: Search },
+  { id: "myxray" as const, label: "My Broker X-Ray", icon: LineChart },
+  { id: "community" as const, label: "Trade Community", icon: Users },
 ];
 
 const BrokerXray = () => {
-  const [activeTab, setActiveTab] = useState("suggested");
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<TabType>("suggested");
+  const [showSidebar, setShowSidebar] = useState(false);
 
   return (
-    <div className="flex h-screen flex-col bg-background">
-      <TickerBar />
-      <div className="flex-1 overflow-y-auto px-3 md:px-5 pt-3 md:pt-4 pb-2">
-        {/* Sub Navigation */}
-        <div className="flex items-center gap-1 mb-4 md:mb-5 bg-card/40 backdrop-blur-sm p-1 rounded-xl border border-border overflow-x-auto scrollbar-thin w-full md:w-fit">
-          {tabs.map((tab) => (
+    <div className="min-h-screen bg-background">
+      {/* Sidebar */}
+      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} />
+      
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-border/30 bg-card/80 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-3 sm:px-4 py-3">
+          <div className="flex items-center gap-3">
             <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-2 md:py-2.5 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 whitespace-nowrap shrink-0 ${
-                activeTab === tab.id
-                  ? "bg-primary text-primary-foreground shadow-lg"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-              }`}
+              onClick={() => setShowSidebar(true)}
+              className="p-2 -ml-2 rounded-lg hover:bg-muted/50 transition-colors"
+              data-testid="sidebar-toggle"
             >
-              <tab.icon className="w-3.5 h-3.5 md:w-4 md:h-4" />
-              {tab.label}
+              <Menu className="w-5 h-5" />
             </button>
-          ))}
+            <div 
+              className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => navigate('/')}
+            >
+              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+                <span className="text-primary-foreground font-bold text-sm">W</span>
+              </div>
+              <span className="font-semibold hidden sm:block">Broker X-Ray</span>
+            </div>
+          </div>
         </div>
+        
+        {/* Tabs */}
+        <div className="px-3 sm:px-4 pb-2">
+          <div className="flex gap-1 sm:gap-2 overflow-x-auto scrollbar-hide">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap",
+                    isActive
+                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
+                      : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  )}
+                  data-testid={`tab-${tab.id}`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{tab.label}</span>
+                  <span className="sm:hidden">{tab.label.split(' ')[0]}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </header>
 
-        {/* Tab Content */}
+      {/* Content */}
+      <main className="p-3 sm:p-4">
         {activeTab === "suggested" && <SuggestedBrokers />}
         {activeTab === "myxray" && <MyBrokerXRay />}
         {activeTab === "community" && <TradeCommunity />}
-      </div>
+      </main>
     </div>
   );
 };
