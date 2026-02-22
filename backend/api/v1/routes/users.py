@@ -1,17 +1,50 @@
 from fastapi import APIRouter, Request, HTTPException, Depends
 from typing import Optional
 import logging
+import sys
+import os
 
-from ....core.database import get_database
-from ..models.user import UserResponse, UserUpdate, UserPreferences
-from ..middleware.auth import get_current_user, get_admin_user
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
+from core.database import get_database
+from core.security import verify_supabase_token
+from api.v1.models.user import UserResponse, UserUpdate, UserPreferences, UserRole, SubscriptionStatus
 
 logger = logging.getLogger(__name__)
 users_router = APIRouter(prefix="/users", tags=["Users"])
 
+async def get_current_user(request: Request):
+    """Get current authenticated user"""
+    auth_header = request.headers.get("authorization", "")
+    if not auth_header.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    token = auth_header.replace("Bearer ", "")
+    payload = verify_supabase_token(token)
+    
+    if not payload:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    user_id = payload.get("sub")
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return user
+
+async def get_admin_user(request: Request):
+    """Get admin user"""
+    user = await get_current_user(request)
+    if user.get("role") != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user
+
 @users_router.get("/profile", response_model=UserResponse)
-async def get_profile(current_user: dict = Depends(get_current_user)):
+async def get_profile(request: Request):
     """Get current user profile"""
+    current_user = await get_current_user(request)
     return UserResponse(
         id=current_user.get("id", str(current_user.get("_id", ""))),
         user_id=current_user["user_id"],
@@ -26,10 +59,11 @@ async def get_profile(current_user: dict = Depends(get_current_user)):
 
 @users_router.patch("/profile", response_model=UserResponse)
 async def update_profile(
-    update_data: UserUpdate,
-    current_user: dict = Depends(get_current_user)
+    request: Request,
+    update_data: UserUpdate
 ):
     """Update current user profile"""
+    current_user = await get_current_user(request)
     db = get_database()
     
     update_dict = {k: v for k, v in update_data.dict().items() if v is not None}
@@ -55,24 +89,29 @@ async def update_profile(
     )
 
 @users_router.get("/preferences")
-async def get_preferences(current_user: dict = Depends(get_current_user)):
+async def get_preferences(request: Request):
     """Get user preferences"""
+    current_user = await get_current_user(request)
     db = get_database()
     preferences = await db.user_preferences.find_one({"user_id": current_user["user_id"]})
     
     if not preferences:
-        # Create default preferences
         preferences = UserPreferences(user_id=current_user["user_id"]).dict()
         await db.user_preferences.insert_one(preferences)
+    
+    # Remove MongoDB _id for JSON serialization
+    if "_id" in preferences:
+        preferences["_id"] = str(preferences["_id"])
     
     return preferences
 
 @users_router.patch("/preferences")
 async def update_preferences(
-    preferences_data: dict,
-    current_user: dict = Depends(get_current_user)
+    request: Request,
+    preferences_data: dict
 ):
     """Update user preferences"""
+    current_user = await get_current_user(request)
     db = get_database()
     
     allowed_fields = [
@@ -89,16 +128,19 @@ async def update_preferences(
             upsert=True
         )
     
-    return await db.user_preferences.find_one({"user_id": current_user["user_id"]})
+    result = await db.user_preferences.find_one({"user_id": current_user["user_id"]})
+    if result and "_id" in result:
+        result["_id"] = str(result["_id"])
+    return result
 
-# Admin endpoints
 @users_router.get("/admin/list")
 async def list_users(
+    request: Request,
     skip: int = 0,
-    limit: int = 50,
-    admin_user: dict = Depends(get_admin_user)
+    limit: int = 50
 ):
     """List all users (admin only)"""
+    await get_admin_user(request)
     db = get_database()
     users = await db.users.find().skip(skip).limit(limit).to_list(limit)
     total = await db.users.count_documents({})
@@ -124,11 +166,12 @@ async def list_users(
 
 @users_router.patch("/admin/{user_id}/role")
 async def update_user_role(
+    request: Request,
     user_id: str,
-    role: str,
-    admin_user: dict = Depends(get_admin_user)
+    role: str
 ):
     """Update user role (admin only)"""
+    await get_admin_user(request)
     db = get_database()
     
     valid_roles = ["admin", "paid_user", "free_user"]
@@ -147,11 +190,12 @@ async def update_user_role(
 
 @users_router.patch("/admin/{user_id}/subscription-status")
 async def update_subscription_status(
+    request: Request,
     user_id: str,
-    status: str,
-    admin_user: dict = Depends(get_admin_user)
+    status: str
 ):
     """Update user subscription status (admin only)"""
+    await get_admin_user(request)
     db = get_database()
     
     valid_statuses = ["active", "expired", "trial", "blocked"]
@@ -166,7 +210,6 @@ async def update_subscription_status(
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
     
-    # Also update subscription collection
     await db.subscriptions.update_one(
         {"user_id": user_id},
         {"$set": {"status": status}}

@@ -2,9 +2,13 @@ from fastapi import APIRouter, Request
 from datetime import datetime
 import random
 import logging
+import sys
+import os
 
-from ....core.database import get_database
-from ..models.market import (
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
+from core.database import get_database
+from api.v1.models.market import (
     TickerData, TickerResponse, MarketStructure, LiquidityZone,
     FairValueGap, OrderBlock, PremiumDiscount, KeyLevel, RiskModel, MarketBias
 )
@@ -12,7 +16,6 @@ from ..models.market import (
 logger = logging.getLogger(__name__)
 market_router = APIRouter(prefix="/market", tags=["Market Data"])
 
-# Mock market data - In production, integrate with real data providers
 MOCK_SYMBOLS = {
     "BTCUSD": {"base_price": 67500, "volatility": 0.02},
     "XAUUSD": {"base_price": 2340, "volatility": 0.008},
@@ -84,7 +87,6 @@ async def get_market_structure(symbol: str, timeframe: str = "1H"):
     symbol = symbol.upper()
     data = generate_mock_price(symbol)
     
-    # Generate mock SMC analysis
     bias = random.choice([MarketBias.BULLISH, MarketBias.BEARISH, MarketBias.NEUTRAL])
     trend = "Uptrend" if bias == MarketBias.BULLISH else "Downtrend" if bias == MarketBias.BEARISH else "Ranging"
     
@@ -139,7 +141,7 @@ async def get_liquidity_zones(symbol: str, timeframe: str = "1H"):
         ),
     ]
     
-    return {"symbol": symbol, "timeframe": timeframe, "liquidity_zones": zones}
+    return {"symbol": symbol, "timeframe": timeframe, "liquidity_zones": [z.dict() for z in zones]}
 
 @market_router.get("/fvg/{symbol}")
 async def get_fair_value_gaps(symbol: str, timeframe: str = "1H"):
@@ -167,7 +169,7 @@ async def get_fair_value_gaps(symbol: str, timeframe: str = "1H"):
         ),
     ]
     
-    return {"symbol": symbol, "timeframe": timeframe, "fair_value_gaps": fvgs}
+    return {"symbol": symbol, "timeframe": timeframe, "fair_value_gaps": [f.dict() for f in fvgs]}
 
 @market_router.get("/orderblocks/{symbol}")
 async def get_order_blocks(symbol: str, timeframe: str = "1H"):
@@ -197,7 +199,7 @@ async def get_order_blocks(symbol: str, timeframe: str = "1H"):
         ),
     ]
     
-    return {"symbol": symbol, "timeframe": timeframe, "order_blocks": order_blocks}
+    return {"symbol": symbol, "timeframe": timeframe, "order_blocks": [ob.dict() for ob in order_blocks]}
 
 @market_router.get("/premium-discount/{symbol}")
 async def get_premium_discount(symbol: str, timeframe: str = "1H"):
@@ -212,7 +214,6 @@ async def get_premium_discount(symbol: str, timeframe: str = "1H"):
     discount_start = round(price * 0.97, 2)
     discount_end = round(price * 0.99, 2)
     
-    # Determine current zone
     if price > premium_start:
         current_zone = "premium"
     elif price < discount_end:

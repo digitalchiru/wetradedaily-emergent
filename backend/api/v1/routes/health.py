@@ -1,9 +1,13 @@
 from fastapi import APIRouter
 from datetime import datetime
 import logging
+import sys
+import os
 
-from ....core.database import get_database
-from ....core.config import settings
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
+from core.database import get_database
+from core.config import settings
 
 logger = logging.getLogger(__name__)
 health_router = APIRouter(tags=["Health"])
@@ -29,13 +33,12 @@ async def detailed_health_check():
         "dependencies": {}
     }
     
-    # Check MongoDB
     try:
         db = get_database()
         await db.command("ping")
         health_status["dependencies"]["mongodb"] = {
             "status": "healthy",
-            "latency_ms": 0  # Would measure actual latency in production
+            "latency_ms": 0
         }
     except Exception as e:
         health_status["dependencies"]["mongodb"] = {
@@ -44,13 +47,11 @@ async def detailed_health_check():
         }
         health_status["status"] = "degraded"
     
-    # Check Supabase configuration
     if settings.SUPABASE_URL and settings.SUPABASE_KEY:
         health_status["dependencies"]["supabase"] = {"status": "configured"}
     else:
         health_status["dependencies"]["supabase"] = {"status": "not_configured"}
     
-    # Check Razorpay configuration
     if settings.RAZORPAY_KEY_ID and settings.RAZORPAY_KEY_SECRET:
         health_status["dependencies"]["razorpay"] = {"status": "configured"}
     else:

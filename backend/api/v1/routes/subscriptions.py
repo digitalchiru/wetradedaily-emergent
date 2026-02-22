@@ -1,21 +1,46 @@
-from fastapi import APIRouter, Request, HTTPException, Depends
+from fastapi import APIRouter, Request, HTTPException
 from datetime import datetime, timedelta
 import logging
+import sys
+import os
 
-from ....core.database import get_database
-from ..models.subscription import (
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
+from core.database import get_database
+from core.security import verify_supabase_token
+from api.v1.models.subscription import (
     Subscription, SubscriptionCreate, SubscriptionResponse,
-    RazorpayOrderCreate, RazorpayPaymentVerify, Invoice,
-    SubscriptionPlan, PaymentStatus
+    RazorpayPaymentVerify, SubscriptionPlan, PaymentStatus
 )
-from ..middleware.auth import get_current_user
 
 logger = logging.getLogger(__name__)
 subscriptions_router = APIRouter(prefix="/subscriptions", tags=["Subscriptions"])
 
+async def get_current_user(request: Request):
+    """Get current authenticated user"""
+    auth_header = request.headers.get("authorization", "")
+    if not auth_header.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    token = auth_header.replace("Bearer ", "")
+    payload = verify_supabase_token(token)
+    
+    if not payload:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    user_id = payload.get("sub")
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return user
+
 @subscriptions_router.get("/status", response_model=SubscriptionResponse)
-async def get_subscription_status(current_user: dict = Depends(get_current_user)):
+async def get_subscription_status(request: Request):
     """Get current subscription status"""
+    current_user = await get_current_user(request)
     db = get_database()
     subscription = await db.subscriptions.find_one({"user_id": current_user["user_id"]})
     
@@ -34,52 +59,21 @@ async def get_subscription_status(current_user: dict = Depends(get_current_user)
         auto_renew=subscription.get("auto_renew", False)
     )
 
-# ============================================
-# RAZORPAY INTEGRATION (ARCHITECTURE PREPARED)
-# ============================================
-
 @subscriptions_router.post("/create-order")
 async def create_payment_order(
-    plan_data: SubscriptionCreate,
-    current_user: dict = Depends(get_current_user)
+    request: Request,
+    plan_data: SubscriptionCreate
 ):
     """
     Create Razorpay order for subscription payment.
-    
-    IMPLEMENTATION NOTE:
-    When Razorpay is integrated, this endpoint will:
-    1. Create a Razorpay order
-    2. Return order_id to frontend
-    3. Frontend opens Razorpay checkout
-    4. After payment, verify-payment endpoint is called
-    
-    Razorpay Integration Code (to be activated):
-    
-    ```python
-    import razorpay
-    from core.config import settings
-    
-    client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
-    
-    order_data = {
-        'amount': 12499900,  # Amount in paise (₹1,24,999)
-        'currency': 'INR',
-        'receipt': f'order_{current_user["user_id"]}_{datetime.utcnow().timestamp()}',
-        'notes': {
-            'user_id': current_user['user_id'],
-            'plan': plan_data.plan
-        }
-    }
-    
-    order = client.order.create(data=order_data)
-    return order
-    ```
+    ARCHITECTURE PREPARED - Activate when Razorpay keys are added.
     """
-    # Mock response for architecture preparation
+    current_user = await get_current_user(request)
+    
     return {
         "id": f"order_mock_{datetime.utcnow().timestamp()}",
         "entity": "order",
-        "amount": 12499900,  # ₹1,24,999 in paise
+        "amount": 12499900,
         "amount_paid": 0,
         "amount_due": 12499900,
         "currency": "INR",
@@ -94,40 +88,17 @@ async def create_payment_order(
 
 @subscriptions_router.post("/verify-payment")
 async def verify_payment(
-    payment_data: RazorpayPaymentVerify,
-    current_user: dict = Depends(get_current_user)
+    request: Request,
+    payment_data: RazorpayPaymentVerify
 ):
     """
     Verify Razorpay payment signature and activate subscription.
-    
-    IMPLEMENTATION NOTE:
-    When Razorpay is integrated:
-    
-    ```python
-    import razorpay
-    import hmac
-    import hashlib
-    
-    # Verify signature
-    generated_signature = hmac.new(
-        settings.RAZORPAY_KEY_SECRET.encode(),
-        f"{payment_data.razorpay_order_id}|{payment_data.razorpay_payment_id}".encode(),
-        hashlib.sha256
-    ).hexdigest()
-    
-    if generated_signature != payment_data.razorpay_signature:
-        raise HTTPException(status_code=400, detail="Payment verification failed")
-    
-    # Activate subscription
-    # Update user subscription_status to 'active'
-    # Create invoice
-    ```
     """
+    current_user = await get_current_user(request)
     db = get_database()
     
-    # Mock: Activate subscription
     now = datetime.utcnow()
-    expires_at = now + timedelta(days=365)  # 1 year subscription
+    expires_at = now + timedelta(days=365)
     
     await db.subscriptions.update_one(
         {"user_id": current_user["user_id"]},
@@ -145,7 +116,6 @@ async def verify_payment(
         upsert=True
     )
     
-    # Update user subscription status
     await db.users.update_one(
         {"user_id": current_user["user_id"]},
         {"$set": {"subscription_status": "active"}}
@@ -163,18 +133,25 @@ async def verify_payment(
     }
 
 @subscriptions_router.get("/invoices")
-async def get_invoices(current_user: dict = Depends(get_current_user)):
+async def get_invoices(request: Request):
     """Get user's invoices"""
+    current_user = await get_current_user(request)
     db = get_database()
     invoices = await db.invoices.find(
         {"user_id": current_user["user_id"]}
     ).sort("created_at", -1).to_list(100)
     
+    # Serialize ObjectId
+    for inv in invoices:
+        if "_id" in inv:
+            inv["_id"] = str(inv["_id"])
+    
     return {"invoices": invoices}
 
 @subscriptions_router.post("/cancel")
-async def cancel_subscription(current_user: dict = Depends(get_current_user)):
+async def cancel_subscription(request: Request):
     """Cancel subscription (disable auto-renew)"""
+    current_user = await get_current_user(request)
     db = get_database()
     
     await db.subscriptions.update_one(

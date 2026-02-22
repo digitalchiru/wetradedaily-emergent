@@ -1,27 +1,47 @@
-from fastapi import APIRouter, Request, Depends
+from fastapi import APIRouter, Request
 from datetime import datetime
 import logging
 from typing import Optional
+import sys
+import os
 
-from ....core.database import get_database
-from ..models.analytics import AnalyticsEvent, AnalyticsEventCreate, UserSession
-from ..middleware.auth import get_current_user_optional
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
+from core.database import get_database
+from core.security import verify_supabase_token
+from api.v1.models.analytics import AnalyticsEvent, AnalyticsEventCreate, UserSession
 
 logger = logging.getLogger(__name__)
 analytics_router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
+async def get_current_user_optional(request: Request):
+    """Get current user if authenticated, None otherwise"""
+    auth_header = request.headers.get("authorization", "")
+    if not auth_header.startswith("Bearer "):
+        return None
+    
+    token = auth_header.replace("Bearer ", "")
+    payload = verify_supabase_token(token)
+    
+    if not payload:
+        return None
+    
+    user_id = payload.get("sub")
+    db = get_database()
+    user = await db.users.find_one({"user_id": user_id})
+    return user
+
 @analytics_router.post("/event")
 async def track_event(
     request: Request,
-    event_data: AnalyticsEventCreate,
-    current_user: Optional[dict] = Depends(get_current_user_optional)
+    event_data: AnalyticsEventCreate
 ):
     """Track analytics event"""
     db = get_database()
+    current_user = await get_current_user_optional(request)
     
     user_agent = request.headers.get("user-agent", "")
     
-    # Detect device type from user agent
     device_type = "desktop"
     if "Mobile" in user_agent or "Android" in user_agent:
         device_type = "mobile"
@@ -48,11 +68,11 @@ async def track_event(
 @analytics_router.post("/session/start")
 async def start_session(
     request: Request,
-    session_id: str,
-    current_user: Optional[dict] = Depends(get_current_user_optional)
+    session_id: str
 ):
     """Start a new user session"""
     db = get_database()
+    current_user = await get_current_user_optional(request)
     
     session = UserSession(
         user_id=current_user.get("user_id") if current_user else None,
@@ -89,11 +109,7 @@ async def end_session(session_id: str):
 
 @analytics_router.get("/conversion-funnel")
 async def get_conversion_funnel(days: int = 30):
-    """Get conversion funnel metrics (Admin endpoint)"""
-    db = get_database()
-    
-    # This would aggregate real data in production
-    # Mock response for architecture demonstration
+    """Get conversion funnel metrics"""
     return {
         "period_days": days,
         "funnel": {

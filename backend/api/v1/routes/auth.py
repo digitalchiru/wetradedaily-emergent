@@ -2,23 +2,47 @@ from fastapi import APIRouter, Request, HTTPException, Depends, BackgroundTasks
 from datetime import datetime, timedelta
 import uuid
 import logging
+import sys
+import os
 
-from ....core.database import get_database
-from ....core.security import get_password_hash, verify_password, create_access_token, verify_supabase_token
-from ..models.user import (
+# Add backend to path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
+from core.database import get_database
+from core.security import get_password_hash, verify_password, create_access_token, verify_supabase_token
+from api.v1.models.user import (
     UserCreate, UserLogin, UserInDB, UserResponse, 
     PasswordReset, PasswordResetConfirm, UserRole, SubscriptionStatus, UserPreferences
 )
-from ..models.subscription import Subscription
-from ..models.audit import AuditAction
-from ..middleware.logging import log_audit
-from ..middleware.rate_limit import limiter, AUTH_RATE_LIMIT
+from api.v1.models.subscription import Subscription
+from api.v1.models.audit import AuditAction
 
 logger = logging.getLogger(__name__)
 auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+async def log_audit(
+    user_id, action, request, resource=None, resource_id=None, details=None, status="success", error_message=None
+):
+    """Log audit event to database"""
+    try:
+        from api.v1.models.audit import AuditLog
+        db = get_database()
+        audit_log = AuditLog(
+            user_id=user_id,
+            action=action,
+            resource=resource,
+            resource_id=resource_id,
+            details=details,
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("user-agent"),
+            status=status,
+            error_message=error_message
+        )
+        await db.audit_logs.insert_one(audit_log.dict())
+    except Exception as e:
+        logger.error(f"Failed to log audit: {e}")
+
 @auth_router.post("/register", response_model=UserResponse)
-@limiter.limit(AUTH_RATE_LIMIT)
 async def register(
     request: Request,
     user_data: UserCreate,
@@ -54,14 +78,14 @@ async def register(
         user_id=user_id,
         status=SubscriptionStatus.TRIAL,
         trial_start=datetime.utcnow(),
-        trial_end=datetime.utcnow() + timedelta(days=7)  # 7 day trial
+        trial_end=datetime.utcnow() + timedelta(days=7)
     )
     await db.subscriptions.insert_one(trial_subscription.dict())
     
     # Log audit
     background_tasks.add_task(
         log_audit, user_id, AuditAction.REGISTER, request,
-        resource="user", resource_id=user_id
+        "user", user_id
     )
     
     logger.info(f"New user registered: {user_data.email}")
@@ -84,7 +108,6 @@ async def sync_supabase_user(
     background_tasks: BackgroundTasks
 ):
     """Sync user from Supabase after OAuth/email auth"""
-    # Get token from header
     auth_header = request.headers.get("authorization", "")
     if not auth_header.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Invalid authorization header")
@@ -173,7 +196,7 @@ async def logout(
     request: Request,
     background_tasks: BackgroundTasks
 ):
-    """Logout user - mainly for audit logging"""
+    """Logout user"""
     auth_header = request.headers.get("authorization", "")
     if auth_header.startswith("Bearer "):
         token = auth_header.replace("Bearer ", "")
@@ -187,14 +210,11 @@ async def logout(
     return {"message": "Logged out successfully"}
 
 @auth_router.post("/password-reset")
-@limiter.limit("5/minute")
 async def request_password_reset(
     request: Request,
     data: PasswordReset
 ):
-    """Request password reset - handled by Supabase"""
-    # This endpoint is for logging/audit purposes
-    # Actual password reset is handled by Supabase
+    """Request password reset"""
     db = get_database()
     user = await db.users.find_one({"email": data.email})
     
@@ -206,7 +226,6 @@ async def request_password_reset(
             details={"email": data.email}
         )
     
-    # Always return success to prevent email enumeration
     return {"message": "If your email exists, you will receive a password reset link"}
 
 @auth_router.get("/me", response_model=UserResponse)
