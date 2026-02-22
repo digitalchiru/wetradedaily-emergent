@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DemoAuthProvider } from "@/contexts/DemoAuthContext";
 import Index from "./pages/Index";
 import DemoAuth from "./pages/DemoAuth";
+import Dashboard from "./pages/Dashboard";
 import TradeRoomV2 from "./pages/TradeRoomV2";
 import BrokerXray from "./pages/BrokerXray";
 import StrategyWall from "./pages/StrategyWall";
@@ -29,15 +30,16 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<DemoAuth />} />
             
-            {/* Trade Room - public for demo access */}
+            {/* Main App Routes */}
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/trade-room" element={<TradeRoomV2 />} />
-            
-            {/* Other feature routes - public for now */}
             <Route path="/broker-xray" element={<BrokerXray />} />
-            <Route path="/strategy-wall" element={<StrategyWall />} />
-            <Route path="/strategy-wall/:id" element={<StrategyDetail />} />
             <Route path="/performance-lab" element={<PerformanceLab />} />
             <Route path="/learning-hub" element={<LearningHub />} />
+            
+            {/* Other feature routes */}
+            <Route path="/strategy-wall" element={<StrategyWall />} />
+            <Route path="/strategy-wall/:id" element={<StrategyDetail />} />
             
             {/* Catch-all Route */}
             <Route path="*" element={<NotFound />} />
