@@ -3,137 +3,150 @@ The user wants to build a production-grade institutional trading SaaS platform c
 
 **PRODUCT REQUIREMENTS:**
 
-- **Phase 1: Homepage (Landing Page)**
-  - A high-conversion institutional landing page with sections for Hero, Live Ticker, Features, Pricing, Testimonials, FAQ, and a detailed Footer with a risk disclosure.
-- **Phase 2: Full Authentication System**
-  - Production-ready authentication using Supabase.
-  - User roles (admin, paid_user, free_user) and subscription status management (, , , ) stored in MongoDB.
-  - Protected routes and robust security measures (rate limiting, JWT validation, CORS, etc.).
-- **Phase 3: Trade Room (Core Product MVP)**
-  - A three-panel layout: Watchlist (left), Chart Area (center), and Smart Money Concepts (SMC) Analysis (right).
-  - The chart must be a real, interactive candlestick chart using the TradingView Lightweight Charts library.
-  - The SMC Analysis panel must contain five metrics: Market Structure, Liquidity Zones, Fair Value Gaps, Order Blocks, and Premium/Discount Zones.
-  - **Crucially, these five SMC metrics must be calculated using real, custom algorithms based on fetched market data, not just mock data.** The analysis must update dynamically when the user selects a different symbol from the watchlist.
+- **Phase 1: Homepage (DONE)**
+- **Phase 2: Full Authentication System (Partially Implemented with Demo/Google Auth)**
+- **Phase 3: Trade Room (MVP DONE with Mock Data)**
+    - A three-panel, mobile-first layout: Watchlist, Chart Area, and SMC Analysis.
+    - The chart must be stable and use mock data for now.
+    - SMC analysis panels (Market Structure, Liquidity, etc.) must be present and functional with mock data.
+- **Phase 4: Broker X-Ray (Current Task)**
+    - A new page with three tabs: Suggested, My X-Ray, and Community.
+    - Display lists of brokers in cards with key metrics (logo, name, scores).
+    - Mobile-friendly, dark theme UI using shadcn/ui.
+    - **Frontend:** Create a modular component structure (, , , ) and an API service () to fetch data.
+    - **Backend:** Create a new FastAPI router () with mock data endpoints (, , ).
+    - **Database:** Define a  collection schema in MongoDB and a  array.
+    - Use skeleton loaders for loading states and provide meaningful empty/error states.
+    - Reference URL for design: 
 
 **User's preferred language**: English
 
 **what currently exists?**
-A full-stack application with a React/Vite frontend and a FastAPI backend.
-- **Phase 1 (Homepage):** The complete multi-section landing page is built and functional.
-- **Phase 2 (Authentication):** A full authentication system using Supabase JWTs is integrated. The backend manages user data (roles, subscription status) in MongoDB, and the frontend has protected routes.
-- **Phase 3 (Trade Room):**
-    - The backend features a complete set of APIs for the Trade Room. It fetches OHLC (candlestick) data from the Binance US public API and uses this data to run five complex, custom-built SMC analysis algorithms.
-    - The frontend has the complete UI for the Trade Room, including all components for the watchlist, chart area, and the five SMC analysis panels. These panels are connected to the backend to fetch and display the analysis results.
+- A full-stack application with a React/Vite frontend and a FastAPI backend.
+- The **Landing Page** is complete.
+- A **Demo Authentication** system has been implemented, allowing users to Try Demo Instantly or sign in with Google (using a mock session). This bypasses the original Supabase backend flow for now.
+- The **Trade Room** () has been completely rebuilt as a production-ready, mobile-first feature. It uses a stable demo chart and displays mock data for the watchlist and all SMC analysis panels. The UI is polished, responsive, and includes blur effects for overlays as requested.
 
 **Last working item**:
-- **Last item agent was working:** Debugging the Trade Room page, which was rendering as a blank screen. The agent identified that the issue was a runtime error in the  component caused by using a deprecated API from the  library.
+- **Last item agent was working:** The agent was just starting the Broker X-Ray feature. The first step was to crawl the provided reference URL () to understand the UI/UX requirements.
 - **Status:** IN PROGRESS
 - **Agent Testing Done:** N
-- **Which testing method agent to use?** screenshot tool
+- **Which testing method agent to use?** both
 - **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: Trade Room page is blank due to a chart library error (P0)**
-    -   **Description:** The  component uses an outdated method () for the installed version of the  library (v4+), causing a JavaScript runtime error that prevents the entire page from rendering.
-    -   **Status:** IN PROGRESS
-    -   **Is recurring issue?** N
-    -   **Should Test frontend/backend/both after fix?** Frontend
-    -   **Next debug checklist:**
-        1.  Verify the exact version of  in .
-        2.  Modify .
-        3.  Update the chart creation and series addition logic to conform to the library's current API (likely involving  and the correct method for adding a candlestick series).
-    -   **Why fix this issue and what will be achieved with the fix?** This is the final bug preventing the core Trade Room feature from being functional and visible to the user.
+There are no pending bugs. The previous issues (blank screen, auto-refreshing) have been resolved.
 
 **In progress Task List**:
--   **Task 1: Complete and Verify the Trade Room Feature (P0)**
-    -   **Where to resume:** Resume by applying the fix for Issue 1 in .
-    -   **What will be achieved with this?** A fully functional, data-driven Trade Room MVP, which is the core of the application.
+-   **Task 1: Build the Broker X-Ray Feature (P0)**
+    -   **Description:** Implement the full-stack Broker X-Ray feature as per the detailed user specifications. This includes creating the backend router, API endpoints with mock data, and the entire frontend component structure and UI.
+    -   **Where to resume:** Continue from the analysis of the crawled reference URL. The next step is to start building the backend API router () and seeding the database with mock broker data.
+    -   **What will be achieved with this?** A new, fully functional section of the application that allows users to browse and compare brokers.
     -   **Status:** IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?** Frontend
-    -   **Blocked on something:** Issue 1
+    -   **Should Test frontend/backend/both after fix?** both
+    -   **Blocked on something:** None
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-  - **(P0) Re-enable Authentication for Trade Room:** The route was made public for debugging. This needs to be reverted in  by wrapping the  route in the  component again.
-  - **(P1) Implement Real-Time Data with WebSockets:** Implement the planned WebSocket architecture to stream live price updates to the ticker and chart, providing a real-time experience.
-  - **(P2) Enable Dynamic Watchlist Management:** Connect the frontend UI to the existing backend APIs for adding and removing symbols from the user's watchlist.
+  - **(P1) Connect Google Auth to Backend:** The current Google Sign-In creates a mock frontend session. This needs to be integrated with the backend to create a real user in the MongoDB database.
+  - **(P2) Re-enable Real-Time Data:** The backend has the capability to fetch real market data. This needs to be re-connected to the frontend , replacing the mock data services.
+  - **(P3) Implement Real-Time Data with WebSockets:** Implement the planned WebSocket architecture to stream live price updates.
+  - **(P4) Enable Dynamic Watchlist Management:** Connect the frontend to backend APIs for adding/removing symbols.
 - **Future Tasks:**
-  - Integrate OAuth providers (e.g., Google).
-  - Integrate a payment gateway (e.g., Razorpay) to manage subscriptions.
-  - Build out the other placeholder feature sections (Broker X-Ray, Strategy Vault, etc.).
-  - Implement the AI-ready features, such as AI-powered market commentary.
+  - Integrate a payment gateway (e.g., Razorpay).
+  - Build out other placeholder features (Strategy Vault, etc.).
+  - Implement AI-powered features.
 
 **Completed work in this session**
-- **Backend Architecture:** Established a modular, versioned () FastAPI backend.
-- **Authentication System:** Built a complete auth system with Supabase JWTs, user roles, and protected API endpoints.
-- **SMC Algorithms:** Researched and implemented five complex Smart Money Concepts analysis algorithms from scratch in .
-- **External API Integration:** Integrated with the Binance US API for market data, including handling geo-restriction errors from the global API.
-- **Frontend Landing Page:** Built a comprehensive, multi-section institutional landing page.
-- **Frontend Trade Room UI:** Built the complete three-panel UI for the Trade Room, with components for the chart, watchlist, and all five data-driven SMC panels.
+- **Resolved Critical Blank Screen Bug:** Debugged and fixed the blank Trade Room page by replacing the unstable  implementation with a stable, mock-data-driven  component.
+- **Rebuilt Trade Room (TradeRoomV2):** Architected and built a new, production-ready, mobile-first Trade Room page with a clean component structure, services, and types.
+- **Implemented Demo Authentication:** Created a flexible auth system with a Try Demo Instantly button and a working Google Sign-In flow (using mock frontend sessions) to allow access to protected areas.
+- **Fixed UI/UX Issues:**
+    - Corrected the transparent backgrounds on the Watchlist and SMC Analysis panels, adding solid backgrounds and  effects as requested.
+    - Fixed an infinite-refresh loop on the Trade Room page by optimizing  and  dependencies.
+- **Validated Mobile & Tablet Responsiveness:** Ensured the new Trade Room and Auth pages are fully responsive and provide an excellent user experience on all screen sizes.
+
+**Earlier issues found/mentioned but not fixed**
+- None.
 
 **Known issue recurrence from previous fork**
--   **Issue recurrence in previous fork:** The yarn run v1.22.22
-info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command. script was briefly believed to be missing again, but this was a misdiagnosis. The root cause was an application error, not a configuration issue.
--   **Recurrence count:** 1
--   **Status:** RESOLVED
+- None.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Frontend:** React, TypeScript, Vite, TailwindCSS, 
+- **Frontend:** React, TypeScript, Vite, TailwindCSS, shadcn/ui
 - **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver)
 - **Database:** MongoDB
-- **Authentication:** Supabase (JWT-based)
-- **Domain Logic:** Smart Money Concepts (SMC) financial analysis
+- **Authentication:** Dual system: Supabase (for future real auth) + Custom Demo/Google Auth Context (for current mock access).
 
 **key DB schema**
 -   **users**: 
+-   **brokers**:  (to be created)
 
 **changes in tech stack**
-- Switched from the global Binance API to the **Binance US API** () to overcome geo-restrictions.
+- No changes to the core technologies. A decision was made to abandon the problematic  library in favor of a custom, stable chart component () for the MVP.
 
 **All files of reference**
-- : Contains the core logic for the five custom trading algorithms. This is the application's unique IP.
-- : The component that needs to be fixed to make the Trade Room visible.
-- : The main page for the core application feature.
-- : Contains the routing logic, including the temporarily disabled protected route for the Trade Room.
-- : Contains the original, detailed PRD.
+- : Contains the new  page.
+- : Directory for all new Trade Room components.
+- : The new authentication page with demo/Google login options.
+- : The context managing the demo authentication state.
+- : To be created for the Broker X-Ray feature.
+- : Directory to be created for Broker X-Ray components.
 
 **Areas that need refactoring**:
-- The temporary removal of the  for the  in  must be reverted after the UI bug is fixed.
+- The old  (page) and its related components (, etc.) are now obsolete and can be deleted to avoid confusion.
+- The  page and  are superseded by the  versions and can be removed.
 
 **key api endpoints**
-- , 
-- : Fetches candlestick data.
-- : Triggers the full SMC analysis for a given symbol.
+- 
+- 
+-  (to be created)
+-  (to be created)
+-  (to be created)
 
 **Critical Info for New Agent**
-- Your immediate priority is to fix the blank screen issue in the **Trade Room**. The problem is isolated to the  component, which is using a deprecated API for the charting library.
-- After fixing the chart, you **must** re-enable the protected route for  in  to restore the authentication requirement.
-- The backend uses the **Binance US API** (), not the global one. All data fetching logic relies on this.
+- Your primary task is to build the **Broker X-Ray** feature from scratch, following the user's detailed specifications.
+- Start with the backend: create the FastAPI router and mock data endpoints. Then, build the frontend components and UI.
+- The application currently uses a **demo authentication system**. Users access the app via a Try Demo Instantly button or a mock Google Sign-in. Do not try to fix or change this for now; build the Broker X-Ray feature to be compatible with the existing .
+- The Trade Room is now stable and complete for the MVP. Do not modify the  components unless a bug is found.
+- The blank screen issue that plagued the previous session was due to a combination of an unstable charting library and an incorrect Vite environment variable configuration. This has been resolved by reverting the env variable change and replacing the chart.
 
 **documents and test reports created in this job**
--   : Contains the original PRD.
+-  (Updated with Trade Room V2 completion and Broker X-Ray specs)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User:** Confirmed the plan for the Trade Room and mandated that the five SMC metrics must be based on real algorithms, not mock data. Status: **Completed**.
-2.  **User:** Authorized the agent to proceed with building the full Trade Room. Status: **In Progress**.
-3.  **User:** (Earlier) Confirmed the plan for Phase 1+2 and architecture decisions. Status: **Completed**.
+1. **User:** Provided detailed technical and product requirements for the new Broker X-Ray feature. Status: **In Progress**.
+2. **Agent:** Summarized understanding of the Broker X-Ray feature and asked for clarification. Status: **Completed**.
+3. **User:** Asked why the page is refreshing automatically. Status: **Resolved**.
+4. **Agent:** Confirmed the fix for the UI panels and provided screenshots. Status: **Completed**.
+5. **User:** Requested solid backgrounds for the Trade Room side panels and a blur effect for the backdrop. Status: **Completed**.
+6. **Agent:** Confirmed the demo and Google auth flows are working perfectly and provided a summary. Status: **Completed**.
+7. **User:** Stated that Google login is not working and to use a demo backend for now. Requested not to undo any work on the Trade Room. Status: **Completed**.
+8. **Agent:** Finished the new Trade Room UI and updated the PRD. Status: **Completed**.
+9. **Agent:** Showed successful mobile and tablet views of the new Trade Room. Status: **Completed**.
+10. **User:** Gave detailed instructions to abandon the  fix and build a production-ready, mobile-first Trade Room with mock data. Status: **Completed**.
 
 **Project Health Check:**
--   **Broken:** The  page is currently non-functional due to a frontend JavaScript error.
--   **Mocked:** N/A
+- **Broken:** None. The application is stable and functional.
+- **Mocked:** The Trade Room chart, watchlist, and SMC analysis data are all using mock data from a frontend service. The authentication system is a mock/demo implementation.
 
 **3rd Party Integrations**
--   **Supabase:** Handles user authentication via JWT. Requires user-provided keys, which are present in the environment.
--   **Binance US API:** Publicly used for fetching OHLC market data. No API key is required.
+- **Supabase:** Configured but currently bypassed by the demo authentication flow.
+- **Binance US API:** Integrated in the backend but not currently used by the frontend, which relies on mock data.
 
 **Testing status**
--   **Testing agent used after significant changes:** YES, for the backend.
--   **Troubleshoot agent used after agent stuck in loop:** NO
--   **Test files created:** None
--   **Known regressions:** The Trade Room page was visible previously but is now broken after introducing the  component.
+- **Testing agent used after significant changes:** NO
+- **Troubleshoot agent used after agent stuck in loop:** YES, to identify the Vite environment variable issue.
+- **Test files created:** None.
+- **Known regressions:** None.
+
+**Credentials to test flow:**
+- Access the application and click the **Try Demo Instantly** button on the auth page for immediate access to the Trade Room.
+- Alternatively, use the **Sign in with Google** button for the same mock access.
 
 **What agent forgot to execute**
-- The agent has not yet implemented the WebSocket functionality for real-time data, which was part of the original plan for the Trade Room. This is a key upcoming task after the current bug is fixed.</analysis>
+- The agent successfully implemented a demo/Google auth flow as a workaround but did not circle back to the original task of creating a full production authentication system linked to the backend database. This remains an upcoming task.
+- The original  and  (V1) components were not deleted after being replaced by  and , which could lead to code clutter.</analysis>
