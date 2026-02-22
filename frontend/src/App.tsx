@@ -41,6 +41,7 @@ const App = () => (
             {/* Other feature routes */}
             <Route path="/strategy-wall" element={<StrategyWall />} />
             <Route path="/strategy-wall/:id" element={<StrategyDetail />} />
+            <Route path="/admin" element={<AdminPanel />} />
             
             {/* Catch-all Route */}
             <Route path="*" element={<NotFound />} />
