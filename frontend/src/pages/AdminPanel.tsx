@@ -498,6 +498,15 @@ const AdminPanel = () => {
       {/* Header */}
       <div className="border-b border-border/50 bg-card/40 backdrop-blur-sm">
         <div className="container flex items-center gap-1 px-4 py-3">
+          {/* Menu Button */}
+          <button
+            onClick={() => setShowSidebar(true)}
+            className="p-2 -ml-2 mr-3 rounded-lg hover:bg-muted/50 transition-colors"
+            data-testid="sidebar-toggle"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          
           <div className="flex items-center gap-2 mr-6">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
               <Shield className="w-4 h-4 text-primary-foreground" />
