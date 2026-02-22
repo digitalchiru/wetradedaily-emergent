@@ -532,7 +532,7 @@ REACT_APP_BACKEND_URL=https://ticker-issue.preview.emergentagent.com
 *This documentation is auto-generated and reflects the current state of the WeTradeDaily platform.*
 """
 
-@docs_router.get("/docs", response_class=HTMLResponse)
+@docs_router.get("/documentation", response_class=HTMLResponse)
 async def get_documentation_html():
     """Serve documentation as HTML page"""
     import markdown
