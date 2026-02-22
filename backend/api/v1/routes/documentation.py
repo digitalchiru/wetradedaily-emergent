@@ -7,7 +7,7 @@ from fastapi import APIRouter
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from datetime import datetime, timezone
 
-docs_router = APIRouter(tags=["Documentation"])
+docs_router = APIRouter(prefix="/api", tags=["Documentation"])
 
 PRODUCT_DOCUMENTATION = """
 # WeTradeDaily - Complete Product Documentation
