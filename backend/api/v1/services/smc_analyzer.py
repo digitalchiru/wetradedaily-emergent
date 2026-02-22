@@ -55,7 +55,7 @@ class FairValueGap:
     size: float
     size_percent: float
     filled_percent: float
-    timestamp: datetime
+    timestamp: str  # ISO format string
 
 @dataclass
 class OrderBlock:
@@ -65,7 +65,7 @@ class OrderBlock:
     strength: str
     impulse_strength: float
     mitigated: bool
-    timestamp: datetime
+    timestamp: str  # ISO format string
 
 @dataclass
 class PremiumDiscountResult:
