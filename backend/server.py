@@ -166,6 +166,9 @@ app.include_router(realtime_market_router, prefix="/api/v1")
 app.include_router(ws_router, prefix="/api/v1")
 app.include_router(notifications_router, prefix="/api/v1")
 
+# Documentation routes (no /api prefix - served at root)
+app.include_router(docs_router)
+
 # Root endpoint
 @app.get("/api")
 async def root():
@@ -173,7 +176,7 @@ async def root():
         "service": settings.APP_NAME,
         "version": settings.APP_VERSION,
         "status": "operational",
-        "documentation": "/api/docs"
+        "documentation": "/docs"
     }
 
 # Legacy support - redirect old endpoints
