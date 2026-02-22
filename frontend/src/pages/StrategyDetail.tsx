@@ -2,7 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { algos } from "@/data/vaultAlgos";
 import { MetricCard } from "@/components/vault/MetricCard";
 import { RiskBadge } from "@/components/vault/RiskBadge";
-import { RequestAccessModal } from "@/components/vault/RequestAccessModal";
+import { EnhancedRequestAccessModal } from "@/components/vault/EnhancedRequestAccessModal";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
