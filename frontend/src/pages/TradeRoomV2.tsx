@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 // Components
-import { AppSidebar } from '@/components/trade-room/AppSidebar';
+import { AppSidebar } from '@/components/shared/AppSidebar';
 import { InlineWatchlist } from '@/components/trade-room/InlineWatchlist';
 import { DemoChart } from '@/components/trade-room/DemoChart';
 import { TimeframeSelector } from '@/components/trade-room/TimeframeSelector';
