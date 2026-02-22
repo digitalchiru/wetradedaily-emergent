@@ -3,150 +3,170 @@ The user wants to build a production-grade institutional trading SaaS platform c
 
 **PRODUCT REQUIREMENTS:**
 
-- **Phase 1: Homepage (DONE)**
-- **Phase 2: Full Authentication System (Partially Implemented with Demo/Google Auth)**
-- **Phase 3: Trade Room (MVP DONE with Mock Data)**
-    - A three-panel, mobile-first layout: Watchlist, Chart Area, and SMC Analysis.
-    - The chart must be stable and use mock data for now.
-    - SMC analysis panels (Market Structure, Liquidity, etc.) must be present and functional with mock data.
-- **Phase 4: Broker X-Ray (Current Task)**
-    - A new page with three tabs: Suggested, My X-Ray, and Community.
-    - Display lists of brokers in cards with key metrics (logo, name, scores).
-    - Mobile-friendly, dark theme UI using shadcn/ui.
-    - **Frontend:** Create a modular component structure (, , , ) and an API service () to fetch data.
-    - **Backend:** Create a new FastAPI router () with mock data endpoints (, , ).
-    - **Database:** Define a  collection schema in MongoDB and a  array.
-    - Use skeleton loaders for loading states and provide meaningful empty/error states.
-    - Reference URL for design: 
+-   **Phase 1: Homepage (DONE)**
+-   **Phase 2: Full Authentication System (Partially Implemented with Demo/Google Auth)**
+-   **Phase 3: Trade Room (MVP DONE, Layout Refactored)**
+    -   Original three-panel layout refactored to place the watchlist as a compact bar near the chart.
+    -   The left sidebar is now a global navigation menu for the entire application.
+    -   The chart uses stable mock data.
+    -   SMC analysis panels are functional with mock data.
+-   **Phase 4: Broker X-Ray (In Progress)**
+    -   **Suggested Brokers:** Display a list of real CFD brokers with real data (trust scores, costs, etc.). Implement backend algorithms for calculators (What will this broker cost me?, Will this broker kill my strategy?, How much capital do I need?). The list should be tailored to Indian traders. The Scaling impact check section must be removed.
+    -   **My X-Ray:** Implement a real, working connection to user's MT4/MT5 accounts. A user can add up to three accounts, which cannot be disconnected once linked. The dashboard should show data based on a custom date range filter. The UI should feature a Daily Leakage Tracker (daily P&L, broker costs, trade count) and improved trading activity analytics.
+    -   **Community:** Display a community feed.
+-   **Phase 5: Global Navigation & Pages (In Progress)**
+    -   The sidebar navigation should be present on all pages.
+    -   Create placeholder pages for Dashboard, Performance Lab, and Learning Hub.
 
 **User's preferred language**: English
 
 **what currently exists?**
 - A full-stack application with a React/Vite frontend and a FastAPI backend.
-- The **Landing Page** is complete.
-- A **Demo Authentication** system has been implemented, allowing users to Try Demo Instantly or sign in with Google (using a mock session). This bypasses the original Supabase backend flow for now.
-- The **Trade Room** () has been completely rebuilt as a production-ready, mobile-first feature. It uses a stable demo chart and displays mock data for the watchlist and all SMC analysis panels. The UI is polished, responsive, and includes blur effects for overlays as requested.
+- A global sidebar navigation menu has been implemented and added to all main pages (, , , , ).
+- The **Trade Room** has been refactored: the watchlist is now a compact, inline component near the chart, and the sidebar is used for global navigation.
+- The **Broker X-Ray** feature's Suggested Brokers tab has been updated with real data for CFD brokers popular in India, along with backend calculators for cost and strategy analysis.
+- The backend has been extended with models and routes for managing user broker accounts, but an import error is preventing the server from running.
+- A **Demo Authentication** system remains in place.
 
 **Last working item**:
-- **Last item agent was working:** The agent was just starting the Broker X-Ray feature. The first step was to crawl the provided reference URL () to understand the UI/UX requirements.
-- **Status:** IN PROGRESS
-- **Agent Testing Done:** N
-- **Which testing method agent to use?** both
-- **User Testing Done:** N
+-   **Last item agent was working:** The agent was implementing the backend for the enhanced My Broker X-Ray feature, which includes support for multiple user accounts. After creating the new router () and model, an  occurred when restarting the server.
+-   **Status:** BLOCKED
+-   **Agent Testing Done:** N (Backend fails to start)
+-   **Which testing method agent to use?** backend testing agent
+-   **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
-There are no pending bugs. The previous issues (blank screen, auto-refreshing) have been resolved.
+-   **Issue 1: Backend Import Error (P0 - BLOCKER)**
+    -   **Description:** The backend server fails to start due to  in .
+    -   **Attempted fixes:** None. The agent was in the process of debugging when the session was forked.
+    -   **Next debug checklist:**
+        1.  Examine  at line 18.
+        2.  The import  is incorrect.
+        3.  Find the correct path for the  function. Based on the project structure, it is likely located in a file like  or a similar central location.
+        4.  Correct the import statement. A likely fix is .
+        5.  Restart the backend server (backend: stopped
+backend: started) and check logs to confirm the fix.
+    -   **Why fix this issue and what will be achieved with the fix?** This is a critical blocker. Fixing it will make the backend operational again, allowing development and testing of the new user account APIs and the entire Broker X-Ray feature to resume.
+    -   **Status:** NOT STARTED
+    -   **Is recurring issue?** N
+    -   **Should Test frontend/backend/both after fix?** backend
+    -   **Blocked on other issue:** None. This is the primary blocker.
 
 **In progress Task List**:
--   **Task 1: Build the Broker X-Ray Feature (P0)**
-    -   **Description:** Implement the full-stack Broker X-Ray feature as per the detailed user specifications. This includes creating the backend router, API endpoints with mock data, and the entire frontend component structure and UI.
-    -   **Where to resume:** Continue from the analysis of the crawled reference URL. The next step is to start building the backend API router () and seeding the database with mock broker data.
-    -   **What will be achieved with this?** A new, fully functional section of the application that allows users to browse and compare brokers.
+-   **Task 1: Complete My Broker X-Ray Enhancements (P0)**
+    -   **Description:** Implement the user's request for multi-account support, date filtering, and improved analytics on the My Broker X-Ray page. This requires both backend and frontend work.
+    -   **Where to resume:** First, resolve the backend . Then, continue building the frontend component () to connect to the newly created backend endpoints for adding/fetching user accounts and their data.
+    -   **What will be achieved with this?** A functional My Broker X-Ray tab where users can connect up to three MT5 accounts, view their trading data within a specific date range, and see a daily breakdown of their P&L and costs.
     -   **Status:** IN PROGRESS
     -   **Should Test frontend/backend/both after fix?** both
-    -   **Blocked on something:** None
+    -   **Blocked on something:** Issue 1: Backend Import Error.
 
 **Upcoming and Future Tasks**
-- **Upcoming Tasks:**
-  - **(P1) Connect Google Auth to Backend:** The current Google Sign-In creates a mock frontend session. This needs to be integrated with the backend to create a real user in the MongoDB database.
-  - **(P2) Re-enable Real-Time Data:** The backend has the capability to fetch real market data. This needs to be re-connected to the frontend , replacing the mock data services.
-  - **(P3) Implement Real-Time Data with WebSockets:** Implement the planned WebSocket architecture to stream live price updates.
-  - **(P4) Enable Dynamic Watchlist Management:** Connect the frontend to backend APIs for adding/removing symbols.
-- **Future Tasks:**
-  - Integrate a payment gateway (e.g., Razorpay).
-  - Build out other placeholder features (Strategy Vault, etc.).
-  - Implement AI-powered features.
+-   **Upcoming Tasks:**
+    -   **(P0) Implement Real MT5/MT4 Connection:** Use the  playbook to build a fully functional broker connection flow in the My Broker X-Ray tab, replacing the current demo implementation.
+    -   **(P1) Connect Google Auth to Backend:** Integrate the frontend Google Sign-In with the backend to create and authenticate real users in the MongoDB database.
+    -   **(P2) Re-enable Real-Time Data:** Replace mock data services in  with calls to the existing backend endpoints that fetch real market data.
+    -   **(P3) Build out Placeholder Pages:** Implement the actual features for the Dashboard, Performance Lab, and Learning Hub pages.
+-   **Future Tasks:**
+    -   Implement Real-Time Data with WebSockets.
+    -   Enable Dynamic Watchlist Management (Add/Remove symbols via API).
+    -   Integrate a payment gateway (e.g., Razorpay).
 
 **Completed work in this session**
-- **Resolved Critical Blank Screen Bug:** Debugged and fixed the blank Trade Room page by replacing the unstable  implementation with a stable, mock-data-driven  component.
-- **Rebuilt Trade Room (TradeRoomV2):** Architected and built a new, production-ready, mobile-first Trade Room page with a clean component structure, services, and types.
-- **Implemented Demo Authentication:** Created a flexible auth system with a Try Demo Instantly button and a working Google Sign-In flow (using mock frontend sessions) to allow access to protected areas.
-- **Fixed UI/UX Issues:**
-    - Corrected the transparent backgrounds on the Watchlist and SMC Analysis panels, adding solid backgrounds and  effects as requested.
-    - Fixed an infinite-refresh loop on the Trade Room page by optimizing  and  dependencies.
-- **Validated Mobile & Tablet Responsiveness:** Ensured the new Trade Room and Auth pages are fully responsive and provide an excellent user experience on all screen sizes.
+-   **Refactored Trade Room Layout:** Moved the watchlist to be a compact, inline horizontal bar near the chart and converted the sidebar into a global navigation menu.
+-   **Implemented Global App Layout:** Created a shared  component with the new sidebar and applied it to all main pages for a consistent UI.
+-   **Enhanced Suggested Brokers with Real Data:**
+    -   Replaced mock broker data with real data for 11 CFD brokers relevant to Indian traders.
+    -   Implemented backend algorithms and API endpoints for broker cost calculation, strategy viability, and capital requirement estimation.
+    -   Updated the UI to display this real data and removed the Scaling Impact Check section as requested.
+-   **Created Placeholder Pages:** Built Coming Soon pages for , , and .
+-   **Initiated Multi-Account Backend:** Created backend models (), routes (), and a frontend service () to support linking multiple broker accounts per user.
 
 **Earlier issues found/mentioned but not fixed**
-- None.
+-   None.
 
 **Known issue recurrence from previous fork**
-- None.
+-   None.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Frontend:** React, TypeScript, Vite, TailwindCSS, shadcn/ui
-- **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver)
-- **Database:** MongoDB
-- **Authentication:** Dual system: Supabase (for future real auth) + Custom Demo/Google Auth Context (for current mock access).
+-   **Frontend:** React, TypeScript, Vite, TailwindCSS, shadcn/ui
+-   **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver)
+-   **Database:** MongoDB
+-   **Planned Integration:** MetaAPI for MT4/MT5 connections.
 
 **key DB schema**
 -   **users**: 
--   **brokers**:  (to be created)
+-   **brokers**: 
+-   **user_accounts**:  (newly added)
 
 **changes in tech stack**
-- No changes to the core technologies. A decision was made to abandon the problematic  library in favor of a custom, stable chart component () for the MVP.
+-   No fundamental changes. A plan to use **MetaApi** for broker integration has been established.
 
 **All files of reference**
-- : Contains the new  page.
-- : Directory for all new Trade Room components.
-- : The new authentication page with demo/Google login options.
-- : The context managing the demo authentication state.
-- : To be created for the Broker X-Ray feature.
-- : Directory to be created for Broker X-Ray components.
+-   **Backend (New/Modified):**
+    -    (Contains the import error)
+    -   
+    -    (Updated with new calculator endpoints)
+    -    (Updated to include new routers)
+-   **Frontend (New/Modified):**
+    -    (New shared layout)
+    -    (New global sidebar)
+    -    (New watchlist component)
+    -    (Updated to use new layout)
+    -   , ,  (New placeholder pages)
+    -    (Rewritten to use real data)
+    -    (Updated, needs further work)
+    -    (New frontend service)
 
 **Areas that need refactoring**:
-- The old  (page) and its related components (, etc.) are now obsolete and can be deleted to avoid confusion.
-- The  page and  are superseded by the  versions and can be removed.
+-   The original V1 components for the  and  pages (, old , ) are obsolete and should be deleted to reduce code clutter.
 
 **key api endpoints**
-- 
-- 
--  (to be created)
--  (to be created)
--  (to be created)
+-   
+-   
+-   
+-    (POST, GET - currently non-functional due to backend error)
 
 **Critical Info for New Agent**
-- Your primary task is to build the **Broker X-Ray** feature from scratch, following the user's detailed specifications.
-- Start with the backend: create the FastAPI router and mock data endpoints. Then, build the frontend components and UI.
-- The application currently uses a **demo authentication system**. Users access the app via a Try Demo Instantly button or a mock Google Sign-in. Do not try to fix or change this for now; build the Broker X-Ray feature to be compatible with the existing .
-- The Trade Room is now stable and complete for the MVP. Do not modify the  components unless a bug is found.
-- The blank screen issue that plagued the previous session was due to a combination of an unstable charting library and an incorrect Vite environment variable configuration. This has been resolved by reverting the env variable change and replacing the chart.
+-   **Your immediate task is to fix the backend.** The server is down due to an  in . The import path for  is incorrect. You must fix this before any other work can proceed.
+-   Once the backend is running, your primary goal is to **complete the My Broker X-Ray feature**. This involves:
+    1.  Finishing the implementation for connecting up to 3 user accounts.
+    2.  Adding a date range picker to filter the account data.
+    3.  Implementing the Daily Leakage Tracker and other improved analytics on the dashboard.
+-   The user has explicitly requested a real, working MT5 connection. After fixing the current feature, you should prioritize using the **MetaApi** integration playbook to make this connection live.
+-   The application still uses a **demo authentication system**. Continue building features within this system for now.
 
 **documents and test reports created in this job**
--  (Updated with Trade Room V2 completion and Broker X-Ray specs)
+-    (Updated)
+-    (From a previous state, not relevant to the current broken build)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1. **User:** Provided detailed technical and product requirements for the new Broker X-Ray feature. Status: **In Progress**.
-2. **Agent:** Summarized understanding of the Broker X-Ray feature and asked for clarification. Status: **Completed**.
-3. **User:** Asked why the page is refreshing automatically. Status: **Resolved**.
-4. **Agent:** Confirmed the fix for the UI panels and provided screenshots. Status: **Completed**.
-5. **User:** Requested solid backgrounds for the Trade Room side panels and a blur effect for the backdrop. Status: **Completed**.
-6. **Agent:** Confirmed the demo and Google auth flows are working perfectly and provided a summary. Status: **Completed**.
-7. **User:** Stated that Google login is not working and to use a demo backend for now. Requested not to undo any work on the Trade Room. Status: **Completed**.
-8. **Agent:** Finished the new Trade Room UI and updated the PRD. Status: **Completed**.
-9. **Agent:** Showed successful mobile and tablet views of the new Trade Room. Status: **Completed**.
-10. **User:** Gave detailed instructions to abandon the  fix and build a production-ready, mobile-first Trade Room with mock data. Status: **Completed**.
+1.  **User:** Requested enhancements for My Broker X-ray: allow adding up to 3 MT5 accounts, add a date filter for data, change the monthly tracker to a Daily Leakage Tracker, and improve trading activity metrics. Status: **In Progress**.
+2.  **User:** Provided a large set of requirements: make the new sidebar global, make it mobile-friendly, fix a visual glitch, implement a real/working MT5 connection in My Broker X-ray using real broker lists and server dropdowns, use real data and algorithms for the Suggested Broker calculators, tailor broker data for Indian traders, and remove the Scaling impact check section. Status: **Partially Completed**.
+3.  **Agent:** Finished the trade room layout refactor and prepared to provide a summary. Status: **Completed**.
+4.  **User:** Requested to refactor the Trade Room: move the watchlist near the chart, make the left slider a main navigation menu for all pages (Dashboard, Trade Room, etc.), and create empty placeholder pages for the new menu items. Status: **Completed**.
 
 **Project Health Check:**
-- **Broken:** None. The application is stable and functional.
-- **Mocked:** The Trade Room chart, watchlist, and SMC analysis data are all using mock data from a frontend service. The authentication system is a mock/demo implementation.
+-   **Broken:** The backend service is down due to a Python .
+-   **Mocked:** User Authentication (Demo Mode) and the MT5 connection flow (not yet connected to a real service like MetaApi).
 
 **3rd Party Integrations**
-- **Supabase:** Configured but currently bypassed by the demo authentication flow.
-- **Binance US API:** Integrated in the backend but not currently used by the frontend, which relies on mock data.
+-   **Supabase:** Configured but bypassed.
+-   **Binance US API:** Integrated in backend but not used by frontend.
+-   **MetaApi:** Planned for MT4/MT5 integration. A playbook has been retrieved.
 
 **Testing status**
-- **Testing agent used after significant changes:** NO
-- **Troubleshoot agent used after agent stuck in loop:** YES, to identify the Vite environment variable issue.
-- **Test files created:** None.
-- **Known regressions:** None.
+-   **Testing agent used after significant changes:** YES (but before the latest changes that broke the backend).
+-   **Troubleshoot agent used after agent stuck in loop:** NO
+-   **Test files created:** None.
+-   **Known regressions:** The entire backend is non-functional.
 
 **Credentials to test flow:**
-- Access the application and click the **Try Demo Instantly** button on the auth page for immediate access to the Trade Room.
-- Alternatively, use the **Sign in with Google** button for the same mock access.
+-   Once the backend is fixed, access the application and click the **Try Demo Instantly** button on the auth page for access.
 
 **What agent forgot to execute**
-- The agent successfully implemented a demo/Google auth flow as a workaround but did not circle back to the original task of creating a full production authentication system linked to the backend database. This remains an upcoming task.
-- The original  and  (V1) components were not deleted after being replaced by  and , which could lead to code clutter.</analysis>
+-   The agent did not delete the obsolete V1 components for the Trade Room and Auth pages, as noted in the previous handoff summary. This leads to continued code clutter.
+-   The agent started creating the multi-account backend () but introduced a breaking import error, leaving the application in a non-working state.</analysis>
