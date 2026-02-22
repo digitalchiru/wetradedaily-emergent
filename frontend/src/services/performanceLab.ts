@@ -12,7 +12,7 @@ import type {
   JournalEntry,
 } from "@/data/performanceLabData";
 
-const API_BASE = `${import.meta.env.VITE_API_URL || ""}/api/v1/performance-lab`;
+const API_BASE = `${import.meta.env.REACT_APP_BACKEND_URL || ""}/api/v1/performance-lab`;
 
 class PerformanceLabService {
   private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
