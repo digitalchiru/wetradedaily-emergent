@@ -26,6 +26,7 @@ import profileService, {
   type BillingPlan, type UserSubscription, type SecurityInfo, type ActiveSession,
   type OnboardingQuestion
 } from "@/services/profile";
+import { BillingSection } from "@/components/profile/BillingSection";
 
 type TabType = "profile" | "trading-rules" | "accounts" | "settings" | "billing" | "security";
 
