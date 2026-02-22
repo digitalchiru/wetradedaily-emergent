@@ -73,13 +73,71 @@ WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Mo
   - `/app/test_reports/iteration_1.json`
   - `/app/test_reports/iteration_2.json`
   - `/app/test_reports/iteration_3.json`
+  - `/app/test_reports/iteration_4.json` (Learning Hub)
 
 ---
 
 ## Last Updated
 - **Date**: February 22, 2026
-- **Version**: 3.4.0
-- **Status**: Strategy Vault Feature Complete
+- **Version**: 3.5.0
+- **Status**: Learning Hub Feature Complete
+
+## Recent Changes (v3.5.0)
+
+### Learning Hub Feature (Complete)
+
+#### Hero Section
+- Course title "Master Smart Money Concepts"
+- Overall progress stats (6 Modules, 33 Videos, % Complete)
+- Progress bar with videos watched count
+- Search functionality for filtering modules and videos
+
+#### Module System (6 Modules)
+1. **Market Structure Foundations** - 5 lessons, 24 min (100% complete)
+2. **Break of Structure & MSS** - 6 lessons, 32 min (66% complete)
+3. **Liquidity Concepts** - 7 lessons, 28 min (28% complete)
+4. **Order Blocks Explained** - 8 lessons, 35 min (0% complete)
+5. **Fair Value Gaps** - 4 lessons, 22 min (0% complete)
+6. **Premium & Discount Theory** - 3 lessons, 18 min (Locked)
+
+#### Video Cards
+- Thumbnail images from Unsplash
+- Duration badge (e.g., 4:32)
+- Completion checkmark for watched videos
+- Progress bar for partially watched
+- Hover effect with play button overlay
+- Locked state for premium modules
+
+#### Full-Screen Video Player
+- Title and duration display
+- Close button (X) and Escape key support
+- Center play/pause button with animations
+- Progress bar with click-to-seek
+- Volume toggle (mute/unmute)
+- Fullscreen toggle
+- Time display (current / total)
+- Simulated playback (demo - no actual videos)
+
+#### Mobile Responsiveness
+- Responsive header with compact progress badge
+- Stacked stats on mobile
+- Single column video cards
+- Full-screen player works on mobile
+- Touch-optimized controls
+
+### Sidebar Updates
+- Removed "Soon" badge from Learning Hub
+- Updated description to "SMC education & tutorials"
+- Verified consistency across all pages
+
+### Code Cleanup
+- Deleted obsolete V1 files:
+  - `pages/Auth.tsx` (replaced by DemoAuth.tsx)
+  - `pages/TradeRoom.tsx` (replaced by TradeRoomV2.tsx)
+  - `pages/StrategyWall.tsx` (replaced by StrategyWallEnhanced.tsx)
+  - `components/trade-room/LightweightChart.tsx`
+
+---
 
 ## Recent Changes (v3.4.0)
 
