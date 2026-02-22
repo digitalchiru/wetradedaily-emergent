@@ -343,10 +343,10 @@ export default function TradeRoomPage() {
             </div>
           </div>
 
-          {/* Mobile: Analysis backdrop */}
+          {/* Mobile: Analysis backdrop with blur */}
           {showAnalysis && (
             <div 
-              className="lg:hidden fixed inset-0 bg-black/50 z-10"
+              className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-10"
               onClick={() => setShowAnalysis(false)}
             />
           )}
