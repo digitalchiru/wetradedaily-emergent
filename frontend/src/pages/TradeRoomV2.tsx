@@ -8,7 +8,7 @@
  * - Desktop: 3-panel layout (Watchlist | Chart | Analysis)
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { RefreshCw, Settings, Maximize2, Menu, X, BarChart3 } from 'lucide-react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
