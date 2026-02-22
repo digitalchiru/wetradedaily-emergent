@@ -445,6 +445,8 @@ class SMCAnalyzer:
                 mitigated = df['close'].iloc[ob_idx+1:].min() < ob_low if ob_idx+1 < len(df) else False
                 
                 if not mitigated and ob_low < current_price:  # Only unmitigated blocks below price
+                    ts = df.index[ob_idx]
+                    ts_str = ts.isoformat() if hasattr(ts, 'isoformat') else str(ts)
                     order_blocks.append(OrderBlock(
                         type="bullish",
                         high=round(ob_high, 2),
@@ -452,7 +454,7 @@ class SMCAnalyzer:
                         strength="strong" if impulse_strength > 2.5 else "medium" if impulse_strength > 2 else "weak",
                         impulse_strength=round(impulse_strength, 2),
                         mitigated=mitigated,
-                        timestamp=df.index[ob_idx] if hasattr(df.index[ob_idx], 'isoformat') else datetime.utcnow()
+                        timestamp=ts_str
                     ))
         
         # Find bearish order blocks (at swing highs)
