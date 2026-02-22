@@ -12,7 +12,7 @@ import sys
 import os
 
 # Test Configuration
-BASE_URL = "https://trading-journal-88.preview.emergentagent.com"  # From frontend/.env
+BASE_URL = "https://ticker-issue.preview.emergentagent.com"  # From frontend/.env
 API_BASE = f"{BASE_URL}/api"
 
 # Expected symbols from market.py

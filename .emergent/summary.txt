@@ -1,143 +1,155 @@
 <analysis>**original_problem_statement:**
-The user wants to build a production-grade institutional trading SaaS platform called WeTradeDaily.
+The user wants to build a production-grade institutional trading SaaS platform called WeTradeDaily. The project has evolved through multiple phases, including building a homepage, authentication, a trade room, a broker analysis tool, a strategy marketplace, a learning center, a detailed performance analytics lab, a central dashboard, and a comprehensive user profile section.
 
-**LATEST REQUEST (New Feature):**
-The user has provided a comprehensive specification to build a Performance Lab – a full trading journal and risk intelligence system. This is a major new vertical for the application.
-
-**PRODUCT REQUIREMENTS:**
--   **Phase 1: Homepage (DONE)**
--   **Phase 2: Full Authentication System (Partially Implemented with Demo/Google Auth)**
--   **Phase 3: Trade Room (MVP DONE, Layout Refactored)**
--   **Phase 4: Broker X-Ray (DONE)**
--   **Phase 5: Global Navigation & Pages (DONE)**
--   **Phase 6: Strategy Vault (DONE)**
--   **Phase 7: Learning Hub (DONE)**
--   **Phase 8: Performance Lab (NEW - Not Started)**
-    -   Secure MT5 account integration to fetch all trade data.
-    -   An Overview Dashboard with key metrics (Return %, Drawdown, Win Rate) and an Equity/Balance Curve chart.
-    -   A Risk Engine that calculates a Risk Stability Score based on multiple factors like risk per trade and lot size consistency.
-    -   A Behavior Detection Engine to identify patterns like revenge trading and overtrading.
-    -   A split-view Trading Journal for users to add qualitative notes to their trades.
-    -   An AI Performance Insights engine to generate actionable, color-coded insights.
-    -   A Consistency Grade (A-F) based on performance stability.
-    -   The UI must be mobile-first and responsive.
-    -   The implementation must be performant, using techniques like lazy loading and background workers.
+The most recent requests were:
+1.  **Build a comprehensive Profile Section:** This includes subsections for user profile details, personalized trading rules, connected MT4/MT5 accounts, application settings (privacy, appearance, notifications), billing/subscriptions, and security (active sessions, password management).
+2.  **BUG:** After completing the Profile section, the user reported a critical issue: The pages are refreshing automatically every few seconds. Resolve this issue on priority.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A full-stack application with a React/Vite frontend and a FastAPI backend. The application features a consistent global sidebar and several completed features: Broker X-Ray, Strategy Vault, and the recently completed Learning Hub. Obsolete V1 components have been cleaned up. Authentication remains in a demo mode, and some data (like in the Trade Room) is still mocked.
+A comprehensive full-stack application with a React/Vite frontend and a FastAPI backend using MongoDB. The application is feature-rich, including a Bloomberg-themed dashboard, a full-fledged Performance Lab for trade analysis, a Strategy Vault, Learning Hub, Broker X-Ray, and a detailed Profile section. Most features are functionally complete on the frontend and backend, but key integrations like real-time data, payments, and MT5 connections are still using mocked data and are not live. Authentication is in a demo mode.
 
 **Last working item**:
-The agent just received a very detailed set of requirements for a major new feature called the Performance Lab. The agent analyzed the request but has not started implementation.
-    - Last item agent was working: Analyzing the user's request to build the Performance Lab feature.
-    - Status: NOT STARTED
-    - Agent Testing Done: N/A
-    - Which testing method agent to use? both
+The agent was investigating a critical bug reported by the user where all pages in the application refresh every few seconds.
+    - Last item agent was working: Investigating the cause of the automatic page refresh bug. The agent had just started exploring the frontend source code.
+    - Status: IN PROGRESS
+    - Agent Testing Done: N
+    - Which testing method agent to use? manual testing by curl
     - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-There are no known pending issues. The previously recurring sidebar inconsistency issue has been resolved and verified.
+  - Issue 1: (P0) The application pages are refreshing automatically every few seconds. This is a critical, high-priority bug that makes the app unusable.
+
+  Issues Detail:
+  - Issue 1: 
+     - Attempted fixes: The previous agent started an investigation by listing the frontend directory structure but did not attempt any fixes.
+     - Next debug checklist:
+        1. Examine  first. The Market Ticker Bar is a prime suspect for having a  or a data-fetching hook that might be causing a global state update or re-render.
+        2. Check for any polling logic in other high-level components like  or .
+        3. Look for any  hooks with timers () that lack a proper cleanup function.
+        4. Review any third-party libraries used for charts or data display that might have a default refetch or polling interval enabled.
+     - Why fix this issue and what will be achieved with the fix? Fixing this is critical to restore the application's basic usability. The constant refreshing prevents any meaningful interaction with the UI.
+     - Status:  IN PROGRESS
+     - Is recurring issue? N
+     - Should Test frontend/backend/both after fix? Frontend
+     - Blocked on other issue: None. This is the primary blocker.
 
 **In progress Task List**:
-There are no tasks currently in progress.
+There are no tasks in progress; the current focus is on the critical bug fix.
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    -   **(P0) Plan and Build Performance Lab Feature:** This is the new, highest-priority task. Given its complexity, it should be broken down into phases:
-        1.  **Architecture & Planning:** Define the backend models, API endpoints, and frontend component structure. Propose this plan to the user.
-        2.  **MT5 Integration:** Implement the  connection to fetch and store trade data. This is a prerequisite for all other parts of the feature.
-        3.  **Backend Metric Engine:** Develop the FastAPI services to calculate all required metrics (Equity Curve, Risk Score, Behavior Flags, etc.).
-        4.  **Frontend UI - Overview & Risk:** Build the responsive UI for the Overview and Risk Engine sections.
-        5.  **Frontend UI - Journal & Insights:** Build the UI for the Trading Journal and AI Insights.
-        6.  **End-to-End Testing:** Perform thorough testing of the entire feature.
-    -   **(P1) Connect Google Auth to Backend:** Integrate the frontend Google Sign-In with the backend to create and authenticate real users in the MongoDB database.
-    -   **(P2) Build out Dashboard Page:** Replace the Coming Soon placeholder with a functional dashboard.
-    -   **(P3) Re-enable Real-Time Data:** Replace mock data services in  with calls to the existing backend endpoints that fetch real market data.
+    - (P1) **Connect MT5 Integration:** Implement the  connection to replace mocked trade data in the Performance Lab with real user account data. This is a core requirement for the platform's value proposition.
+    - (P2) **Integrate Trading Rules:** Connect the user-defined trading rules from the Profile section to the backend analytics engine. The algorithms in the Performance Lab should use these rules to provide more personalized insights.
+    - (P3) **Implement Payment Gateway:** Integrate a payment provider (e.g., Stripe, Razorpay) into the Billing section of the Profile page to handle subscriptions. The UI is ready, but the payment logic is not.
+    - (P4) **Connect Google Auth to Backend:** Transition from the demo mode to a full authentication system by linking the frontend Google Sign-In with the backend to create and manage real user accounts.
+
 - **Future Tasks:**
-    -   Implement Real-Time Data with WebSockets.
-    -   Enable Dynamic Watchlist Management (Add/Remove symbols via API).
-    -   Integrate a payment gateway (e.g., Razorpay) for subscriptions.
-    -   Add watermarking logic for downloaded strategy files.
-    -   Build out the Performance Lab placeholder page (this is now superseded by the full feature request).
+    - Implement Real-Time Market Data with WebSockets for the .
+    - Enable Dynamic Watchlist Management (Add/Remove symbols via API).
+    - Implement a push notification system for the Trade Alerts toggle in the Profile settings.
+    - Add watermarking logic for downloaded strategy files from the Strategy Vault.
 
 **Completed work in this session**
--   **Learning Hub Feature Completed:** The Learning Hub page was fully implemented, integrated into the app's routing, and made accessible from the sidebar. Functionality, including module expansion and the full-screen video player, was tested on desktop and mobile.
--   **Sidebar Inconsistency Resolved:** The recurring issue of an inconsistent sidebar design was fixed. All pages now uniformly use the correct, detailed shared sidebar component ().
--   **Obsolete Code Cleanup:** Old V1 components (, , ) were identified and deleted from the codebase to reduce clutter.
--   **Comprehensive Testing:** The  was used to verify the Learning Hub functionality and sidebar consistency, with all tests passing. A minor React warning identified by the agent was also fixed.
+- **Profile Section:** Fully implemented a multi-tabbed profile section with both frontend and backend logic for:
+    - User Profile & Trading Rules
+    - Connected Accounts Management
+    - App Settings (Privacy, Appearance, Notifications)
+    - Billing & Subscription Plans (UI only)
+    - Security (Password Change, Active Sessions)
+- **Bloomberg-Themed Dashboard:** Created a new main dashboard featuring a market ticker, account summary, quick stats, a mini performance chart, and shortcuts to all major features.
+- **Performance Lab:** Built the entire Performance Lab feature from scratch, including backend metric calculation and frontend UI for the Overview, Risk Engine, Trading Journal, and AI Insights.
+- **Project Documentation:** Created a single markdown file () consolidating the project's code for easier analysis.
 
 **Earlier issues found/mentioned but not fixed**
--   None. The issue of obsolete V1 components was resolved in this session.
+- None.
 
 **Known issue recurrence from previous fork**
--   **Issue:** Sidebar Design Inconsistency.
--   **Status:** RESOLVED. The agent successfully consolidated the sidebar into a single component and verified its consistent application across all pages.
+- None.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend:** React, TypeScript, Vite, TailwindCSS, shadcn/ui, lucide-react
+-   **Frontend:** React, TypeScript, Vite, TailwindCSS, shadcn/ui, lucide-react, Recharts
 -   **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver)
 -   **Database:** MongoDB
--   **Planned Integration:** MetaAPI for MT4/MT5 connections.
+-   **Planned Integrations:** MetaAPI (for MT4/MT5), Payment Gateway
 
 **key DB schema**
--   **users**: 
--   **brokers**: 
--   **user_accounts**: 
--   **strategy_requests**: 
--   **strategies**: 
--   **licenses**: 
--   **Note for new agent**: The Performance Lab feature will require new collections/tables (e.g., , ).
+- **users**: 
+- **user_settings**: 
+- **trading_rules**: 
+- **connected_accounts**: 
+- **trades**:  (Used by Performance Lab)
+- **trade_journals**: 
 
 **All files of reference**
--   **Completed/Updated in this session:**
-    -   : (Completed) The main component for the new Learning Hub.
-    -   : (Updated) Removed the Soon badge from the Learning Hub link.
-    -   : (Updated) Documented the completion of the Learning Hub.
--   **Deleted in this session:**
-    -   
-    -   
-    -   
+-   : New backend routes for the profile section.
+-   : New Pydantic models for user settings, rules, etc.
+-   : New backend routes for the dashboard.
+-   : New main component for the entire profile section.
+-   : New main component for the Bloomberg-themed dashboard.
+-   : All components related to the Performance Lab feature.
+-   : Updated with completion of all recent features.
+-   : New file containing a consolidated dump of the project's code.
 
 **Areas that need refactoring**:
--   None. The agent cleaned up obsolete components in this session.
+- Data is mocked in several key areas (MT5 connection, market data, user authentication), which needs to be replaced with live integrations.
 
 **key api endpoints**
 -   
 -   
 -   
--    (Admin)
+-   
+-   
+-   
+-   
+-   
+-   
 
 **Critical Info for New Agent**
--   **The new #1 priority is the Performance Lab.** This is a very large and detailed feature request. You MUST start by creating a detailed implementation plan, breaking the feature into manageable phases (as suggested in Upcoming Tasks), and presenting this plan to the user for approval before writing any code.
--   The first technical step for the Performance Lab will be integrating with  to fetch trade data. This is a critical blocker for the rest of the feature.
--   The Learning Hub and sidebar issues are now considered complete and resolved. Do not revisit them unless the user reports a new problem.
+-   **Your immediate and only priority is to fix the auto-refresh bug.** The user is blocked until this is resolved. Start your investigation in , as the market ticker is the most likely culprit.
+-   Once the bug is fixed, propose a plan to tackle the Upcoming Tasks, starting with the most critical ones like MT5 integration and real authentication, as the platform is currently running entirely on mocked data.
+-   The user has requested many features that have been built. The next phase of work will be about making these features real by connecting them to external services.
 
 **documents and test reports created in this job**
 -    (Updated)
--    (Contains successful test results for the Learning Hub and sidebar consistency)
+-    (Profile section tests)
+-    (Dashboard tests)
+-    (Performance Lab tests)
+-    (New)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User:** Provided a massive, multi-section specification for a new Performance Lab feature, including a reference URL and an image. **Status: Pending - This is the primary task for the next agent.**
+1. **User:** The pages are refreshing automatically every few seconds. Resolve this issue on priority. **Status: In Progress.**
+2. **Agent:** Acknowledged the issue and began investigation.
+3. **User:** Provided a detailed spec for the comprehensive Profile section. **Status: Completed.**
+4. **Agent:** Finished implementing the Profile section.
+5. **User:** Convert the whole code in such a way that ChatGPT can read this entire project if I share the link. **Status: Completed.**
+6. **Agent:** Finished creating the project documentation file.
+7. **User:** Requested the creation of a Bloomberg-themed dashboard. **Status: Completed.**
+8. **Agent:** Finished implementing the dashboard.
+9. **User:** Provided a massive, detailed specification for the Performance Lab feature. **Status: Completed.**
+10. **Agent:** Finished implementing the Performance Lab.
 
 **Project Health Check:**
--   **Broken:** None.
--   **Mocked:** User Authentication (Demo Mode), MT5 connection, Market Data (in Trade Room).
+-   **Broken:** The entire application suffers from a continuous refresh bug, making it unusable.
+-   **Mocked:** User Authentication (demo mode), MT5 account data, real-time market data (Trade Room), and payment processing (Billing).
 
 **3rd Party Integrations**
--   **MetaApi:** Planned for MT4/MT5 integration. This is now a **high-priority, required** integration for the upcoming Performance Lab feature.
+-   **MetaApi:** Planned for MT5 integration, but not yet implemented.
+-   **Payment Gateway (Stripe/Razorpay):** Planned for billing, but not yet implemented.
+-   **Google Auth:** UI exists, but backend integration is not complete.
 
 **Testing status**
--   **Testing agent used after significant changes:** YES (for the Learning Hub).
--   **Troubleshoot agent used after agent stuck in loop:** NO
--   **Test files created:** None.
--   **Known regressions:** None.
+-   Testing agent used after significant changes: YES (used for Performance Lab, Dashboard, and Profile features).
+-   Troubleshoot agent used after agent stuck in loop: NO
+-   Test files created: None.
+-   Known regressions: The auto-refresh bug is a new regression that appeared after the last deployment.
 
 **Credentials to test flow:**
 -   Access the application and click the **Try Demo Instantly** button on the auth page.
 
 **What agent forgot to execute**
--   Nothing. The agent successfully addressed all tasks and cleanup items from the previous handover.</analysis>
+- The agent successfully built the UI and backend logic for most requested features but did not integrate the key external services required to make them fully functional (MT5 connection, real authentication, payment gateway). This was in line with the user's iterative requests but remains a major piece of upcoming work.</analysis>
