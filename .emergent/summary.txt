@@ -1,114 +1,78 @@
 <analysis>**original_problem_statement:**
 The user wants to build a production-grade institutional trading SaaS platform called WeTradeDaily.
 
-**PRODUCT REQUIREMENTS:**
+**LATEST REQUEST (New Feature):**
+The user has provided a comprehensive specification to build a Performance Lab – a full trading journal and risk intelligence system. This is a major new vertical for the application.
 
+**PRODUCT REQUIREMENTS:**
 -   **Phase 1: Homepage (DONE)**
 -   **Phase 2: Full Authentication System (Partially Implemented with Demo/Google Auth)**
 -   **Phase 3: Trade Room (MVP DONE, Layout Refactored)**
 -   **Phase 4: Broker X-Ray (DONE)**
--   **Phase 5: Global Navigation & Pages (In Progress)**
-    -   The sidebar navigation should be present on all pages. The design has been updated multiple times based on user feedback.
-    -   Create placeholder pages for Dashboard, Performance Lab, and Learning Hub.
+-   **Phase 5: Global Navigation & Pages (DONE)**
 -   **Phase 6: Strategy Vault (DONE)**
-    -   Build a premium, data-focused page to display algorithmic trading strategies.
-    -   Implement a Request Access flow with a detailed modal and backend logic for managing license requests.
-    -   Create an Admin Panel to view requests, manage licenses, and upload strategy files.
-    -   Create a My Licenses page for users to view their approved strategies and download files.
--   **Phase 7: Learning Hub (In Progress)**
-    -   Build a fully responsive page to display educational content in modules and videos.
-    -   Implement a full-screen video player that works on mobile, tablet, and desktop.
+-   **Phase 7: Learning Hub (DONE)**
+-   **Phase 8: Performance Lab (NEW - Not Started)**
+    -   Secure MT5 account integration to fetch all trade data.
+    -   An Overview Dashboard with key metrics (Return %, Drawdown, Win Rate) and an Equity/Balance Curve chart.
+    -   A Risk Engine that calculates a Risk Stability Score based on multiple factors like risk per trade and lot size consistency.
+    -   A Behavior Detection Engine to identify patterns like revenge trading and overtrading.
+    -   A split-view Trading Journal for users to add qualitative notes to their trades.
+    -   An AI Performance Insights engine to generate actionable, color-coded insights.
+    -   A Consistency Grade (A-F) based on performance stability.
+    -   The UI must be mobile-first and responsive.
+    -   The implementation must be performant, using techniques like lazy loading and background workers.
 
 **User's preferred language**: English
 
 **what currently exists?**
-- A full-stack application with a React/Vite frontend and a FastAPI backend.
-- A **global sidebar navigation** menu has been implemented. The design was updated to a more detailed version and applied across all main pages.
-- The **Broker X-Ray** feature is complete, with Suggested Brokers and a functional My Broker X-Ray tab allowing users to link accounts and view analytics.
-- The **Strategy Vault** is fully implemented, including the strategy wall, a request access modal, a user-facing My Licenses page, backend APIs for license management, and a basic admin panel for request verification.
-- The **Learning Hub** page has been initiated with the creation of the main component file, but it is not yet integrated into the application.
-- Authentication is still in a **demo mode**.
+A full-stack application with a React/Vite frontend and a FastAPI backend. The application features a consistent global sidebar and several completed features: Broker X-Ray, Strategy Vault, and the recently completed Learning Hub. Obsolete V1 components have been cleaned up. Authentication remains in a demo mode, and some data (like in the Trade Room) is still mocked.
 
 **Last working item**:
--   **Last item agent was working:** The agent was building the Learning Hub page based on a detailed user prompt. It created the initial  component file containing the structure for modules and a full-screen video player.
--   **Status:** IN PROGRESS
--   **Agent Testing Done:** N
--   **Which testing method agent to use?** frontend testing agent
--   **User Testing Done:** N
+The agent just received a very detailed set of requirements for a major new feature called the Performance Lab. The agent analyzed the request but has not started implementation.
+    - Last item agent was working: Analyzing the user's request to build the Performance Lab feature.
+    - Status: NOT STARTED
+    - Agent Testing Done: N/A
+    - Which testing method agent to use? both
+    - User Testing Done: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: Sidebar Design Inconsistency (P0 - Recurring)**
-    -   **Description:** The user has repeatedly pointed out that the sidebar design is not consistent across all pages. The agent made several attempts to fix this, finally settling on a detailed design provided by the user. However, the user's last message on this topic (Sidebar is not updated with the new design yet... update it everywhere and remove this old design) suggests that some pages might still be using an older or incorrect version.
-    -   **Attempted fixes:** The agent consolidated the sidebar into a shared component () and updated the import paths on multiple pages.
-    -   **Next debug checklist:**
-        1.  Verify that , , , , , and  all use the  or directly import the shared sidebar from .
-        2.  Use /app/frontend/src/pages/BrokerXray.tsx:import { AppSidebar } from "@/components/shared/AppSidebar";
-/app/frontend/src/pages/BrokerXray.tsx:      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} />
-/app/frontend/src/pages/AdminPanel.tsx:import { AppSidebar } from "@/components/shared/AppSidebar";
-/app/frontend/src/pages/AdminPanel.tsx:      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} />
-/app/frontend/src/pages/PerformanceLab.tsx:import { AppSidebar } from '@/components/shared/AppSidebar';
-/app/frontend/src/pages/PerformanceLab.tsx:      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} />
-/app/frontend/src/pages/Dashboard.tsx:import { AppSidebar } from '@/components/shared/AppSidebar';
-/app/frontend/src/pages/Dashboard.tsx:      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} />
-/app/frontend/src/pages/StrategyWallEnhanced.tsx:import { AppSidebar } from "@/components/shared/AppSidebar";
-/app/frontend/src/pages/StrategyWallEnhanced.tsx:      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} />
-/app/frontend/src/pages/LearningHub.tsx:import { AppSidebar } from "@/components/shared/AppSidebar";
-/app/frontend/src/pages/LearningHub.tsx:      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} />
-/app/frontend/src/pages/TradeRoomV2.tsx:import { AppSidebar } from '@/components/shared/AppSidebar';
-/app/frontend/src/pages/TradeRoomV2.tsx:        <AppSidebar 
-/app/frontend/src/components/shared/AppSidebar.tsx:interface AppSidebarProps {
-/app/frontend/src/components/shared/AppSidebar.tsx:export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
-/app/frontend/src/components/shared/AppSidebar.tsx:export default AppSidebar;
-/app/frontend/src/components/trade-room/index.ts:export { AppSidebar } from './AppSidebar';
-/app/frontend/src/components/layout/AppLayout.tsx:import { AppSidebar } from '@/components/shared/AppSidebar';
-/app/frontend/src/components/layout/AppLayout.tsx:export { AppSidebar } from '@/components/shared/AppSidebar';
-/app/frontend/src/components/layout/AppLayout.tsx:      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} /> to find any remaining incorrect import paths.
-        3.  Delete any old sidebar component files to prevent accidental reuse (e.g., from ).
-    -   **Why fix this issue and what will be achieved with the fix?** This will resolve a recurring user complaint and ensure a consistent user experience and navigation across the entire application.
-    -   **Status:** IN PROGRESS
-    -   **Is recurring issue?** Y
-    -   **Should Test frontend/backend/both after fix?** frontend
-    -   **Blocked on other issue:** None.
+There are no known pending issues. The previously recurring sidebar inconsistency issue has been resolved and verified.
 
 **In progress Task List**:
--   **Task 1: Complete and Integrate the Learning Hub Page (P0)**
-    -   **Where to resume:** The component file  has been created.
-        1.  Verify the component's implementation against the user's request (modules, videos, full-screen player).
-        2.  Import and add the route for  in .
-        3.  Ensure the Learning Hub link in the shared  component correctly navigates to this new page.
-        4.  Thoroughly test the page, especially the responsiveness and the full-screen video player functionality.
-    -   **What will be achieved with this?** A complete, functional Learning Hub page as requested by the user, accessible from the main application navigation.
-    -   **Status:** IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?** frontend
-    -   **Blocked on something:** None.
+There are no tasks currently in progress.
 
 **Upcoming and Future Tasks**
--   **Upcoming Tasks:**
-    -   **(P0) Implement Real MT5/MT4 Connection:** Use the  playbook to build a fully functional broker connection flow in the My Broker X-Ray tab.
+- **Upcoming Tasks:**
+    -   **(P0) Plan and Build Performance Lab Feature:** This is the new, highest-priority task. Given its complexity, it should be broken down into phases:
+        1.  **Architecture & Planning:** Define the backend models, API endpoints, and frontend component structure. Propose this plan to the user.
+        2.  **MT5 Integration:** Implement the  connection to fetch and store trade data. This is a prerequisite for all other parts of the feature.
+        3.  **Backend Metric Engine:** Develop the FastAPI services to calculate all required metrics (Equity Curve, Risk Score, Behavior Flags, etc.).
+        4.  **Frontend UI - Overview & Risk:** Build the responsive UI for the Overview and Risk Engine sections.
+        5.  **Frontend UI - Journal & Insights:** Build the UI for the Trading Journal and AI Insights.
+        6.  **End-to-End Testing:** Perform thorough testing of the entire feature.
     -   **(P1) Connect Google Auth to Backend:** Integrate the frontend Google Sign-In with the backend to create and authenticate real users in the MongoDB database.
     -   **(P2) Build out Dashboard Page:** Replace the Coming Soon placeholder with a functional dashboard.
-    -   **(P3) Build out Performance Lab Page:** Replace the Coming Soon placeholder with the actual feature.
-    -   **(P4) Re-enable Real-Time Data:** Replace mock data services in  with calls to the existing backend endpoints that fetch real market data.
--   **Future Tasks:**
+    -   **(P3) Re-enable Real-Time Data:** Replace mock data services in  with calls to the existing backend endpoints that fetch real market data.
+- **Future Tasks:**
     -   Implement Real-Time Data with WebSockets.
     -   Enable Dynamic Watchlist Management (Add/Remove symbols via API).
     -   Integrate a payment gateway (e.g., Razorpay) for subscriptions.
     -   Add watermarking logic for downloaded strategy files.
+    -   Build out the Performance Lab placeholder page (this is now superseded by the full feature request).
 
 **Completed work in this session**
--   **Backend Blocker Resolved:** Fixed the  that was preventing the backend server from starting.
--   **My Broker X-Ray Feature Completed:** Verified and finalized the implementation for linking multiple accounts, date filtering, and viewing the Daily Leakage Tracker.
--   **Strategy Vault Feature Implemented:**
-    -   Built the frontend UI for the Strategy Wall, Request Access Modal, Compare Tab, and My Licenses page.
-    -   Developed the backend schema and APIs for managing strategies, access requests, and licenses.
-    -   Created a skeleton Admin Panel for managing requests.
--   **Global Sidebar Refactoring:** Consolidated multiple sidebar components into a single shared component () and applied a new, detailed design across the application in response to user feedback.
+-   **Learning Hub Feature Completed:** The Learning Hub page was fully implemented, integrated into the app's routing, and made accessible from the sidebar. Functionality, including module expansion and the full-screen video player, was tested on desktop and mobile.
+-   **Sidebar Inconsistency Resolved:** The recurring issue of an inconsistent sidebar design was fixed. All pages now uniformly use the correct, detailed shared sidebar component ().
+-   **Obsolete Code Cleanup:** Old V1 components (, , ) were identified and deleted from the codebase to reduce clutter.
+-   **Comprehensive Testing:** The  was used to verify the Learning Hub functionality and sidebar consistency, with all tests passing. A minor React warning identified by the agent was also fixed.
 
 **Earlier issues found/mentioned but not fixed**
--   **Obsolete V1 Components:** The original V1 components for the  and  pages (, old , ) are still in the codebase and should be deleted to reduce clutter.
+-   None. The issue of obsolete V1 components was resolved in this session.
 
 **Known issue recurrence from previous fork**
--   None from previous fork, but the sidebar inconsistency became a recurring issue within this session.
+-   **Issue:** Sidebar Design Inconsistency.
+-   **Status:** RESOLVED. The agent successfully consolidated the sidebar into a single component and verified its consistent application across all pages.
 
 **Code Architecture**
 
@@ -126,24 +90,20 @@ The user wants to build a production-grade institutional trading SaaS platform c
 -   **strategy_requests**: 
 -   **strategies**: 
 -   **licenses**: 
+-   **Note for new agent**: The Performance Lab feature will require new collections/tables (e.g., , ).
 
 **All files of reference**
--   **Backend:**
-    -    (New)
-    -    (New)
-    -    (Updated to include new router)
--   **Frontend:**
-    -    (New, In Progress)
-    -    (New shared component)
-    -    (Now , significantly updated)
-    -    (New)
-    -    (New)
-    -    (Updated with new routes)
-    -   All page components (, , etc.) were updated to use the new layout/sidebar.
+-   **Completed/Updated in this session:**
+    -   : (Completed) The main component for the new Learning Hub.
+    -   : (Updated) Removed the Soon badge from the Learning Hub link.
+    -   : (Updated) Documented the completion of the Learning Hub.
+-   **Deleted in this session:**
+    -   
+    -   
+    -   
 
 **Areas that need refactoring**:
--   The obsolete V1 components for the  and  pages should be deleted.
--   A final audit of all page components is needed to ensure they are using the single shared sidebar component and that no old sidebar files remain.
+-   None. The agent cleaned up obsolete components in this session.
 
 **key api endpoints**
 -   
@@ -152,44 +112,32 @@ The user wants to build a production-grade institutional trading SaaS platform c
 -    (Admin)
 
 **Critical Info for New Agent**
--   **Your immediate priority is to finish the Learning Hub.** The component file exists but needs to be integrated into the app's routing and tested.
--   **Your second priority is to definitively fix the sidebar inconsistency.** The user wants the detailed sidebar design (with user card, main menu descriptions, quick actions, etc.) applied uniformly across every single page. You must verify and correct this everywhere.
--   After resolving the UI tasks, the next major feature is to **implement the real MT5/MT4 connection** using the  playbook.
--   The application still uses a **demo authentication system**. All new features should continue to work within this context for now.
+-   **The new #1 priority is the Performance Lab.** This is a very large and detailed feature request. You MUST start by creating a detailed implementation plan, breaking the feature into manageable phases (as suggested in Upcoming Tasks), and presenting this plan to the user for approval before writing any code.
+-   The first technical step for the Performance Lab will be integrating with  to fetch trade data. This is a critical blocker for the rest of the feature.
+-   The Learning Hub and sidebar issues are now considered complete and resolved. Do not revisit them unless the user reports a new problem.
 
 **documents and test reports created in this job**
 -    (Updated)
--    (Broker X-Ray tests)
--    (Strategy Vault tests)
+-    (Contains successful test results for the Learning Hub and sidebar consistency)
 
 **Last 10 User Messages and any pending HUMAN messages**
-10. **User:** Requested to add the Strategy Vault option to the main menu. **Status: Completed.**
-9.  **User:** Provided an image and stated they could not find the Strategy Vault option in the sidebar. **Status: Completed.**
-8.  **User:** Provided two images showing different sidebar designs. Requested to replace the old, detailed sidebar with the new, cleaner one everywhere. **Status: Implemented, but later reversed.**
-7.  **User:** Stated the sidebar was not updated everywhere and to remove the old design. **Status: In Progress.**
-6.  **User:** Provided an image of a detailed sidebar and instructed the agent to make it the new sidebar for all pages. **Status: Completed.**
-5.  **User:** Provided a detailed prompt to build a fully responsive Learning Hub page with modules, videos, and a full-screen player, referencing an example URL. **Status: In Progress.**
-4.  **User:** Instructed to build the complete Strategy Vault feature, using data from a provided link. **Status: Completed.**
-3.  **User:** Approved the plan for the Strategy Vault feature. **Status: Completed.**
-2.  **User:** Provided a very detailed prompt to build the Strategy Vault feature, including frontend UI, backend schema, and admin logic, referencing an example URL. **Status: Completed.**
-1.  **User:** Responded 1. demo for now, 2. yes to the agent's initial plan confirmation. **Status: Completed.**
+1.  **User:** Provided a massive, multi-section specification for a new Performance Lab feature, including a reference URL and an image. **Status: Pending - This is the primary task for the next agent.**
 
 **Project Health Check:**
--   **Broken:** None. The backend is stable.
+-   **Broken:** None.
 -   **Mocked:** User Authentication (Demo Mode), MT5 connection, Market Data (in Trade Room).
 
 **3rd Party Integrations**
--   **MetaApi:** Planned for MT4/MT5 integration. A playbook was previously retrieved.
+-   **MetaApi:** Planned for MT4/MT5 integration. This is now a **high-priority, required** integration for the upcoming Performance Lab feature.
 
 **Testing status**
--   **Testing agent used after significant changes:** YES (for Broker X-Ray and Strategy Vault).
+-   **Testing agent used after significant changes:** YES (for the Learning Hub).
 -   **Troubleshoot agent used after agent stuck in loop:** NO
 -   **Test files created:** None.
--   **Known regressions:** Potential UI inconsistencies with the sidebar design across different pages.
+-   **Known regressions:** None.
 
 **Credentials to test flow:**
 -   Access the application and click the **Try Demo Instantly** button on the auth page.
 
 **What agent forgot to execute**
--   The agent did not delete the obsolete V1 components for the Trade Room and Auth pages, despite it being noted in the previous handoff.
--   The agent did not perform a final, comprehensive check across all pages to confirm the sidebar was uniformly updated after the last user request, leading to a recurring issue.</analysis>
+-   Nothing. The agent successfully addressed all tasks and cleanup items from the previous handover.</analysis>
