@@ -51,6 +51,13 @@ const navItems = [
     description: 'Compare & connect brokers'
   },
   { 
+    id: 'strategy-vault', 
+    label: 'Strategy Vault', 
+    icon: Layers, 
+    path: '/strategy-wall',
+    description: 'Algo strategies & licenses'
+  },
+  { 
     id: 'performance-lab', 
     label: 'Performance Lab', 
     icon: BarChart2, 
