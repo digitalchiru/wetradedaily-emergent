@@ -273,21 +273,33 @@ async def get_candles(
     engine = await get_market_data_engine()
     symbol_upper = symbol.upper()
     
-    # Fetch from Binance for crypto
-    if engine.binance and (symbol.endswith("USDT") or symbol.endswith("BTC")):
+    # Crypto: Try Binance
+    if engine.binance and (symbol_upper.endswith("USDT") or symbol_upper.endswith("BTC")):
         try:
-            candles = await engine.binance.get_historical_klines(symbol, interval, limit)
+            candles = await engine.binance.get_historical_klines(symbol_upper, interval, limit)
             return {
-                "symbol": symbol,
+                "symbol": symbol_upper,
                 "interval": interval,
                 "candles": [c.to_dict() for c in candles],
-                "count": len(candles)
+                "count": len(candles),
+                "source": "binance"
             }
         except Exception as e:
-            logger.error(f"Failed to fetch candles for {symbol}: {e}")
-            raise HTTPException(status_code=500, detail="Failed to fetch candle data")
+            logger.warning(f"Binance candles failed: {e}")
     
-    raise HTTPException(status_code=400, detail="Symbol not supported for historical data")
+    # Forex/Stocks: Try Twelve Data
+    if "/" in symbol or not (symbol_upper.endswith("USDT") or symbol_upper.endswith("BTC")):
+        candles = await fetch_twelve_data_candles(symbol, interval, limit)
+        if candles:
+            return {
+                "symbol": symbol_upper,
+                "interval": interval,
+                "candles": [c.to_dict() for c in candles],
+                "count": len(candles),
+                "source": "twelvedata"
+            }
+    
+    raise HTTPException(status_code=400, detail="Symbol not supported or data unavailable")
 
 @market_router.get("/analysis/{symbol}")
 async def get_market_analysis(
@@ -297,25 +309,34 @@ async def get_market_analysis(
 ):
     """Get SMC market analysis for a symbol (requires authentication)"""
     engine = await get_market_data_engine()
-    symbol = symbol.upper()
+    symbol_upper = symbol.upper()
     
     # Try cache first
     if engine.redis:
-        cached = await engine.redis.get(f"analysis:{symbol}:{interval}")
+        cached = await engine.redis.get(f"analysis:{symbol_upper}:{interval}")
         if cached:
             return {
-                "symbol": symbol,
+                "symbol": symbol_upper,
                 "interval": interval,
                 "analysis": json.loads(cached),
                 "source": "cached"
             }
     
-    # Generate fresh analysis
-    if engine.binance and (symbol.endswith("USDT") or symbol.endswith("BTC")):
-        candles = await engine.binance.get_historical_klines(symbol, interval, 200)
-        
-        if len(candles) < 20:
-            raise HTTPException(status_code=400, detail="Insufficient data for analysis")
+    candles = []
+    
+    # Crypto: Try Binance
+    if engine.binance and (symbol_upper.endswith("USDT") or symbol_upper.endswith("BTC")):
+        try:
+            candles = await engine.binance.get_historical_klines(symbol_upper, interval, 200)
+        except Exception as e:
+            logger.warning(f"Binance analysis data failed: {e}")
+    
+    # Forex/Stocks: Try Twelve Data
+    if not candles and ("/" in symbol or not (symbol_upper.endswith("USDT") or symbol_upper.endswith("BTC"))):
+        candles = await fetch_twelve_data_candles(symbol, interval, 200)
+    
+    if len(candles) < 20:
+        raise HTTPException(status_code=400, detail="Insufficient data for analysis")
         
         # Run SMC analysis
         structure = SMCAnalysisEngine.detect_market_structure(candles)
