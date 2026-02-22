@@ -1,21 +1,23 @@
 /**
- * Trade Room Page
+ * Trade Room Page v3
  * Main trading interface with mobile-first responsive design
  * 
- * Layout:
- * - Mobile: Stacked layout with collapsible sections
- * - Tablet: 2-column layout
- * - Desktop: 3-panel layout (Watchlist | Chart | Analysis)
+ * Layout Changes:
+ * - Left slider: Main navigation menu (Dashboard, Trade Room, Broker X-Ray, etc.)
+ * - Watchlist: Inline horizontal bar near the chart
+ * - SMC Analysis: Right panel (desktop) / Bottom sheet (mobile)
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { RefreshCw, Settings, Maximize2, Menu, X, BarChart3 } from 'lucide-react';
+import { RefreshCw, Settings, Menu, X, BarChart3, Home } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 // Components
-import { MobileWatchlist } from '@/components/trade-room/MobileWatchlist';
+import { AppSidebar } from '@/components/trade-room/AppSidebar';
+import { InlineWatchlist } from '@/components/trade-room/InlineWatchlist';
 import { DemoChart } from '@/components/trade-room/DemoChart';
 import { TimeframeSelector } from '@/components/trade-room/TimeframeSelector';
 import { BiasIndicator } from '@/components/trade-room/BiasIndicator';
@@ -34,6 +36,8 @@ import { getMockWatchlist, getMockSMCAnalysis } from '@/services/mockData';
 import type { WatchlistItem, SMCAnalysis } from '@/types/tradeRoom';
 
 export default function TradeRoomPage() {
+  const navigate = useNavigate();
+  
   // State
   const [selectedSymbol, setSelectedSymbol] = useState('BTCUSDT');
   const [selectedTimeframe, setSelectedTimeframe] = useState('1H');
@@ -43,8 +47,7 @@ export default function TradeRoomPage() {
   const [loading, setLoading] = useState({ watchlist: true, analysis: true });
   
   // UI State
-  const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const [watchlistCollapsed, setWatchlistCollapsed] = useState(true);
+  const [showSidebar, setShowSidebar] = useState(false);
   const [showAnalysis, setShowAnalysis] = useState(false);
 
   // Fetch watchlist data
@@ -73,14 +76,14 @@ export default function TradeRoomPage() {
     }
   }, [selectedSymbol, selectedTimeframe]);
 
-  // Initial data fetch - runs once on mount
+  // Initial data fetch
   useEffect(() => {
     fetchWatchlist();
     fetchAnalysis();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fetch analysis when symbol/timeframe changes (but not on initial mount)
+  // Fetch analysis when symbol/timeframe changes
   const isInitialMount = useRef(true);
   useEffect(() => {
     if (isInitialMount.current) {
@@ -90,7 +93,7 @@ export default function TradeRoomPage() {
     fetchAnalysis();
   }, [selectedSymbol, selectedTimeframe, fetchAnalysis]);
 
-  // Watchlist auto-refresh - every 30 seconds (reduced from 10s)
+  // Watchlist auto-refresh
   useEffect(() => {
     const interval = setInterval(fetchWatchlist, 30000);
     return () => clearInterval(interval);
@@ -99,8 +102,6 @@ export default function TradeRoomPage() {
   // Handle symbol selection
   const handleSymbolSelect = (symbol: string) => {
     setSelectedSymbol(symbol);
-    setWatchlistCollapsed(true);
-    setShowMobileMenu(false);
   };
 
   // Handle price update from chart
@@ -120,24 +121,33 @@ export default function TradeRoomPage() {
         className="h-screen flex flex-col bg-background overflow-hidden"
         data-testid="trade-room"
       >
+        {/* App Sidebar Navigation */}
+        <AppSidebar 
+          isOpen={showSidebar} 
+          onClose={() => setShowSidebar(false)} 
+        />
+
         {/* ============================================
-            HEADER - Mobile & Desktop
+            HEADER
         ============================================ */}
         <header className="flex-shrink-0 border-b border-border/30 bg-card/50 backdrop-blur-sm z-20">
           <div className="flex items-center justify-between px-3 py-2">
-            {/* Left: Logo & Symbol */}
+            {/* Left: Menu & Logo */}
             <div className="flex items-center gap-3">
-              {/* Mobile menu toggle */}
+              {/* Menu toggle */}
               <button
-                onClick={() => setShowMobileMenu(!showMobileMenu)}
-                className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-muted/50"
-                data-testid="mobile-menu-toggle"
+                onClick={() => setShowSidebar(true)}
+                className="p-2 -ml-2 rounded-lg hover:bg-muted/50 transition-colors"
+                data-testid="sidebar-toggle"
               >
-                {showMobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                <Menu className="w-5 h-5" />
               </button>
 
               {/* Logo */}
-              <div className="flex items-center gap-2">
+              <div 
+                className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+                onClick={() => navigate('/')}
+              >
                 <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
                   <span className="text-primary-foreground font-bold text-sm">W</span>
                 </div>
@@ -200,6 +210,16 @@ export default function TradeRoomPage() {
               <Button variant="ghost" size="sm" className="hidden sm:flex">
                 <Settings className="w-4 h-4" />
               </Button>
+
+              {/* Home (Mobile) */}
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="sm:hidden"
+                onClick={() => navigate('/')}
+              >
+                <Home className="w-4 h-4" />
+              </Button>
             </div>
           </div>
 
@@ -219,49 +239,21 @@ export default function TradeRoomPage() {
         </header>
 
         {/* ============================================
-            MAIN CONTENT - 3 Panel Layout
+            INLINE WATCHLIST (Near Chart)
+        ============================================ */}
+        <InlineWatchlist
+          items={watchlist}
+          selectedSymbol={selectedSymbol}
+          onSelect={handleSymbolSelect}
+        />
+
+        {/* ============================================
+            MAIN CONTENT - Chart & Analysis
         ============================================ */}
         <div className="flex-1 flex overflow-hidden relative">
           
-          {/* LEFT PANEL: Watchlist */}
-          {/* Mobile: Slide-in drawer */}
-          <div className={cn(
-            'lg:w-52 xl:w-60 flex-shrink-0 transition-all duration-300',
-            'absolute lg:relative inset-y-0 left-0 z-10',
-            'lg:translate-x-0',
-            // Solid background for the panel
-            'bg-[#0d1117] lg:bg-card/95',
-            showMobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-          )}>
-            <MobileWatchlist
-              items={watchlist}
-              selectedSymbol={selectedSymbol}
-              onSelect={handleSymbolSelect}
-              isCollapsed={false}
-            />
-          </div>
-
-          {/* Mobile: Backdrop with blur when menu open */}
-          {showMobileMenu && (
-            <div 
-              className="lg:hidden absolute inset-0 bg-black/60 backdrop-blur-sm z-[5]"
-              onClick={() => setShowMobileMenu(false)}
-            />
-          )}
-
           {/* CENTER PANEL: Chart */}
           <div className="flex-1 flex flex-col min-w-0">
-            {/* Mobile: Collapsed watchlist */}
-            <div className="lg:hidden">
-              <MobileWatchlist
-                items={watchlist}
-                selectedSymbol={selectedSymbol}
-                onSelect={handleSymbolSelect}
-                isCollapsed={watchlistCollapsed}
-                onToggleCollapse={() => setWatchlistCollapsed(!watchlistCollapsed)}
-              />
-            </div>
-
             {/* Chart Area */}
             <div className="flex-1 p-2 min-h-0">
               <div className="w-full h-full rounded-lg border border-border/30 overflow-hidden">
@@ -275,10 +267,8 @@ export default function TradeRoomPage() {
           </div>
 
           {/* RIGHT PANEL: SMC Analysis */}
-          {/* Mobile: Bottom sheet */}
           <div className={cn(
             'lg:w-72 xl:w-80 flex-shrink-0 border-l border-border/30',
-            // Solid background - dark theme
             'bg-[#0d1117] lg:bg-[#0d1117]/95',
             'lg:block overflow-y-auto',
             // Mobile: slide up panel
@@ -288,7 +278,6 @@ export default function TradeRoomPage() {
             'max-h-[70vh] lg:max-h-none',
             showAnalysis ? 'translate-y-0' : 'translate-y-full lg:translate-y-0',
             'z-20 lg:z-0',
-            // Shadow for mobile bottom sheet
             'shadow-[0_-4px_20px_rgba(0,0,0,0.5)] lg:shadow-none'
           )}>
             {/* Mobile drag handle */}
@@ -350,7 +339,7 @@ export default function TradeRoomPage() {
             </div>
           </div>
 
-          {/* Mobile: Analysis backdrop with blur */}
+          {/* Mobile: Analysis backdrop */}
           {showAnalysis && (
             <div 
               className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-10"
