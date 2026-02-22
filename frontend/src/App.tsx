@@ -12,6 +12,7 @@ import TradeRoomV2 from "./pages/TradeRoomV2";
 import BrokerXray from "./pages/BrokerXray";
 import StrategyWall from "./pages/StrategyWallEnhanced";
 import StrategyDetail from "./pages/StrategyDetail";
+import AdminPanel from "./pages/AdminPanel";
 import PerformanceLab from "./pages/PerformanceLab";
 import LearningHub from "./pages/LearningHub";
 import NotFound from "./pages/NotFound";
