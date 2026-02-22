@@ -462,13 +462,12 @@ async def remove_from_watchlist(request: Request, symbol: str):
 @trade_room_router.get("/ticker")
 async def get_live_ticker():
     """Get live ticker data for all supported symbols"""
-    try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.get(f"{BINANCE_API}/ticker/24hr")
-            response.raise_for_status()
-            all_tickers = {t["symbol"]: t for t in response.json()}
-        
+    data = await fetch_from_binance("ticker/24hr", {})
+    
+    if data:
+        all_tickers = {t["symbol"]: t for t in data}
         ticker_data = []
+        
         for symbol in SYMBOL_MAP.keys():
             if symbol in all_tickers:
                 t = all_tickers[symbol]
@@ -480,12 +479,48 @@ async def get_live_ticker():
                     "low": float(t["lowPrice"]),
                     "volume": float(t["volume"])
                 })
-        
-        return {
-            "tickers": ticker_data,
-            "timestamp": datetime.utcnow().isoformat()
-        }
+    else:
+        # Generate mock ticker data
+        ticker_data = generate_mock_ticker()
     
-    except Exception as e:
-        logger.error(f"Ticker fetch error: {e}")
-        raise HTTPException(status_code=503, detail="Failed to fetch ticker data")
+    return {
+        "tickers": ticker_data,
+        "timestamp": datetime.utcnow().isoformat(),
+        "source": "binance" if data else "mock"
+    }
+
+
+def generate_mock_ticker() -> List[dict]:
+    """Generate mock ticker data"""
+    import random
+    
+    base_prices = {
+        "BTCUSDT": 67500,
+        "ETHUSDT": 2500,
+        "SOLUSDT": 145,
+        "XRPUSDT": 0.55,
+        "BNBUSDT": 580,
+        "DOGEUSDT": 0.12,
+        "ADAUSDT": 0.45,
+        "AVAXUSDT": 35,
+        "DOTUSDT": 7.5,
+        "LINKUSDT": 14,
+        "MATICUSDT": 0.85,
+        "AAVEUSDT": 95,
+    }
+    
+    ticker_data = []
+    for symbol, base_price in base_prices.items():
+        change = random.uniform(-5, 5)
+        price = base_price * (1 + change / 100)
+        
+        ticker_data.append({
+            "symbol": symbol,
+            "price": round(price, 8 if base_price < 1 else 2),
+            "change": round(change, 2),
+            "high": round(price * 1.02, 8 if base_price < 1 else 2),
+            "low": round(price * 0.98, 8 if base_price < 1 else 2),
+            "volume": round(random.uniform(1000000, 50000000), 2)
+        })
+    
+    return ticker_data
