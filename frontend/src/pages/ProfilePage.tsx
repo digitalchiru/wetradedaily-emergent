@@ -643,58 +643,10 @@ export default function ProfilePage() {
 
         {/* Billing Tab */}
         {activeTab === "billing" && subscription && (
-          <div className="space-y-4" data-testid="billing-section">
-            {/* Current Plan */}
-            <div className="glass-card rounded-xl p-5">
-              <h3 className="text-sm font-semibold mb-1">Current Plan</h3>
-              <div className="flex items-center gap-3 mt-3">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                  subscription.is_active ? "bg-primary/15" : "bg-secondary/30"
-                }`}>
-                  {subscription.is_active ? <Crown className="w-6 h-6 text-primary" /> : <User className="w-6 h-6 text-muted-foreground" />}
-                </div>
-                <div>
-                  <p className="text-lg font-bold">{subscription.is_active ? "Pro" : "Free Plan"}</p>
-                  {subscription.is_active && subscription.expires_at && (
-                    <p className="text-[10px] text-muted-foreground">
-                      Expires: {new Date(subscription.expires_at).toLocaleDateString()}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Plans */}
-            <div className="grid sm:grid-cols-2 gap-4">
-              {plans.map((plan) => (
-                <div key={plan.id} className={`glass-card rounded-xl p-5 border-2 ${
-                  plan.is_popular ? "border-primary" : "border-transparent"
-                }`}>
-                  {plan.is_popular && (
-                    <span className="text-[9px] px-2 py-0.5 rounded-full bg-primary text-primary-foreground font-medium mb-2 inline-block">
-                      Most Popular
-                    </span>
-                  )}
-                  <h4 className="text-lg font-bold">{plan.name}</h4>
-                  <div className="flex items-baseline gap-1 mt-1 mb-4">
-                    <span className="text-3xl font-bold">${plan.price}</span>
-                    <span className="text-xs text-muted-foreground">/{plan.period}</span>
-                  </div>
-                  <ul className="space-y-2 mb-4">
-                    {plan.features.map((feature, i) => (
-                      <li key={i} className="flex items-center gap-2 text-xs">
-                        <Check className="w-3.5 h-3.5 text-primary" />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                  <Button className="w-full" variant={plan.is_popular ? "default" : "outline"} data-testid={`subscribe-${plan.id}`}>
-                    {subscription.plan_type === plan.id ? "Current Plan" : "Subscribe"}
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </div>
+          <BillingSection 
+            subscription={subscription} 
+            plans={plans} 
+          />
         )}
 
         {/* Security Tab */}
