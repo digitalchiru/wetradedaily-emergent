@@ -481,6 +481,7 @@ const LicensesAdminTab = () => {
 
 const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>("requests");
+  const [showSidebar, setShowSidebar] = useState(false);
 
   const tabs: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
     { id: "requests", label: "Requests", icon: <FileText className="w-3.5 h-3.5" /> },
@@ -489,6 +490,9 @@ const AdminPanel = () => {
 
   return (
     <div className="flex h-screen flex-col bg-background">
+      {/* Sidebar Navigation */}
+      <AppSidebar isOpen={showSidebar} onClose={() => setShowSidebar(false)} />
+      
       <TickerBar />
 
       {/* Header */}
