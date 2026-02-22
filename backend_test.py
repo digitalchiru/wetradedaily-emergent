@@ -12,7 +12,7 @@ import sys
 import os
 
 # Test Configuration
-BASE_URL = "https://daily-leakage.preview.emergentagent.com"  # From frontend/.env
+BASE_URL = "https://trade-hub-dev.preview.emergentagent.com"  # From frontend/.env
 API_BASE = f"{BASE_URL}/api"
 
 # Expected symbols from market.py
