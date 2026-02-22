@@ -177,7 +177,7 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
   }, [symbol, timeframe, onPriceUpdate]);
 
   return (
-    <div className="relative w-full h-full min-h-[400px]">
+    <div className="relative w-full h-full min-h-[400px]" style={{ minHeight: '400px' }}>
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
           <div className="flex items-center gap-2">
@@ -194,7 +194,7 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
           </div>
         </div>
       )}
-      <div ref={chartContainerRef} className="w-full h-full" />
+      <div ref={chartContainerRef} className="absolute inset-0" />
     </div>
   );
 }
