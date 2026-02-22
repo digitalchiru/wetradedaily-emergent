@@ -4,7 +4,7 @@ Pydantic models for broker management and MT5 account connections
 """
 
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Any
 from datetime import datetime
 from enum import Enum
 
@@ -20,14 +20,16 @@ class BrokerBase(BaseModel):
     name: str
     logo_url: Optional[str] = None
     regulation: str
-    regulation_tier: RegulationTier = RegulationTier.TIER_2
+    regulation_tier: int = 2
     rating: float = Field(ge=0, le=5)
     
     # Trading conditions
     min_deposit: float = 0
-    spread_from: float = 0  # In pips
-    commission: float = 0  # Per lot
+    spread_from: float = 0
+    spread_avg: float = 0
+    commission: float = 0
     leverage: str = "1:100"
+    max_leverage: int = 100
     
     # Trust metrics
     years_operating: int = 0
@@ -46,23 +48,43 @@ class BrokerBase(BaseModel):
     
     # Execution metrics
     execution_speed: str = "Fast"
-    swap_long: float = 0
-    swap_short: float = 0
+    execution_type: str = "ECN"
+    swap_long_eurusd: float = 0
+    swap_short_eurusd: float = 0
     worst_spread: float = 0
     nfp_spread: float = 0
     stability_score: int = 70
     margin_percentage: float = 1.0
-
-
-class BrokerResponse(BrokerBase):
-    """Broker response with calculated scores"""
-    id: str
+    
+    # Trust and cost scores
     trust_score: int = 0
     cost_score: int = 0
     overall_score: float = 0
     
+    # Indian specific
+    accepts_indian_clients: bool = True
+    inr_deposit: bool = False
+    deposit_methods: List[str] = []
+    withdrawal_time: str = ""
+    
+    # Instruments
+    instruments: int = 0
+    forex_pairs: int = 0
+    indices: int = 0
+    commodities: int = 0
+    crypto: int = 0
+    
+    class Config:
+        extra = "allow"
+
+
+class BrokerResponse(BrokerBase):
+    """Broker response with ID"""
+    id: str
+    
     class Config:
         from_attributes = True
+        extra = "allow"
 
 
 class BrokerListResponse(BaseModel):
@@ -79,17 +101,7 @@ class MT5ConnectionRequest(BaseModel):
     broker_name: str
     server: str
     account_id: str
-    investor_password: str  # Read-only password
-    
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "broker_name": "IC Markets",
-                "server": "ICMarkets-MT5-Demo",
-                "account_id": "51234567",
-                "investor_password": "yourInvestorPass"
-            }
-        }
+    investor_password: str
 
 
 class MT5ConnectionResponse(BaseModel):
@@ -118,7 +130,7 @@ class TradeHistory(BaseModel):
     """Single trade from history"""
     ticket: str
     symbol: str
-    type: str  # BUY, SELL
+    type: str
     volume: float
     open_time: datetime
     close_time: Optional[datetime] = None
@@ -173,7 +185,7 @@ class CommunityPost(BaseModel):
     title: str
     description: str
     symbol: Optional[str] = None
-    direction: Optional[str] = None  # LONG, SHORT
+    direction: Optional[str] = None
     chart_url: Optional[str] = None
     likes: int = 0
     upvotes: int = 0
