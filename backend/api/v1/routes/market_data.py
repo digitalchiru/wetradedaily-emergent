@@ -337,47 +337,47 @@ async def get_market_analysis(
     
     if len(candles) < 20:
         raise HTTPException(status_code=400, detail="Insufficient data for analysis")
-        
-        # Run SMC analysis
-        structure = SMCAnalysisEngine.detect_market_structure(candles)
-        swings = SMCAnalysisEngine.detect_swing_points(candles)
-        fvgs = SMCAnalysisEngine.detect_fair_value_gaps(candles)
-        liquidity = SMCAnalysisEngine.detect_liquidity_zones(candles, swings)
-        
-        analysis = {
-            "trend": structure.trend,
-            "structure": {
-                "last_hh": structure.last_hh,
-                "last_hl": structure.last_hl,
-                "last_lh": structure.last_lh,
-                "last_ll": structure.last_ll,
-                "bos_detected": structure.bos_detected,
-                "choch_detected": structure.choch_detected
-            },
-            "premium_discount": {
-                "premium_zone": structure.premium_zone,
-                "discount_zone": structure.discount_zone
-            },
-            "fair_value_gaps": fvgs,
-            "liquidity_zones": liquidity,
-            "swing_points": swings,
-            "generated_at": datetime.now(timezone.utc).isoformat()
-        }
-        
-        # Cache the analysis
-        if engine.redis:
-            await engine.redis.setex(
-                f"analysis:{symbol}:{interval}",
-                60,  # 1 minute cache
-                json.dumps(analysis)
-            )
-        
-        return {
-            "symbol": symbol,
-            "interval": interval,
-            "analysis": analysis,
-            "source": "fresh"
-        }
+    
+    # Run SMC analysis
+    structure = SMCAnalysisEngine.detect_market_structure(candles)
+    swings = SMCAnalysisEngine.detect_swing_points(candles)
+    fvgs = SMCAnalysisEngine.detect_fair_value_gaps(candles)
+    liquidity = SMCAnalysisEngine.detect_liquidity_zones(candles, swings)
+    
+    analysis = {
+        "trend": structure.trend,
+        "structure": {
+            "last_hh": structure.last_hh,
+            "last_hl": structure.last_hl,
+            "last_lh": structure.last_lh,
+            "last_ll": structure.last_ll,
+            "bos_detected": structure.bos_detected,
+            "choch_detected": structure.choch_detected
+        },
+        "premium_discount": {
+            "premium_zone": structure.premium_zone,
+            "discount_zone": structure.discount_zone
+        },
+        "fair_value_gaps": fvgs,
+        "liquidity_zones": liquidity,
+        "swing_points": swings,
+        "generated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Cache the analysis
+    if engine.redis:
+        await engine.redis.setex(
+            f"analysis:{symbol_upper}:{interval}",
+            60,  # 1 minute cache
+            json.dumps(analysis)
+        )
+    
+    return {
+        "symbol": symbol_upper,
+        "interval": interval,
+        "analysis": analysis,
+        "source": "fresh"
+    }
     
     raise HTTPException(status_code=400, detail="Symbol not supported for analysis")
 
