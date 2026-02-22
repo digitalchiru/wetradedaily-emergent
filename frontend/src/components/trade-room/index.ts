@@ -5,6 +5,8 @@
 
 // Core Components
 export { MobileWatchlist } from './MobileWatchlist';
+export { InlineWatchlist } from './InlineWatchlist';
+export { AppSidebar } from './AppSidebar';
 export { DemoChart } from './DemoChart';
 export { TimeframeSelector } from './TimeframeSelector';
 export { BiasIndicator } from './BiasIndicator';
