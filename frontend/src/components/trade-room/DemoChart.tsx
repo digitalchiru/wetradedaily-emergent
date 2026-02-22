@@ -21,6 +21,10 @@ export function DemoChart({ symbol, timeframe, onPriceUpdate }: DemoChartProps) 
   const [candles, setCandles] = useState<OHLCCandle[]>([]);
   const [loading, setLoading] = useState(true);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  
+  // Store callback in ref to avoid dependency issues
+  const onPriceUpdateRef = useRef(onPriceUpdate);
+  onPriceUpdateRef.current = onPriceUpdate;
 
   // Fetch mock data
   const fetchData = useCallback(async () => {
@@ -29,15 +33,15 @@ export function DemoChart({ symbol, timeframe, onPriceUpdate }: DemoChartProps) 
       const data = await getMockOHLC(symbol, timeframe, 100);
       setCandles(data);
       
-      if (data.length > 0 && onPriceUpdate) {
-        onPriceUpdate(data[data.length - 1].close);
+      if (data.length > 0 && onPriceUpdateRef.current) {
+        onPriceUpdateRef.current(data[data.length - 1].close);
       }
     } catch (error) {
       console.error('Failed to fetch chart data:', error);
     } finally {
       setLoading(false);
     }
-  }, [symbol, timeframe, onPriceUpdate]);
+  }, [symbol, timeframe]);
 
   // Initial fetch and refresh interval
   useEffect(() => {
