@@ -235,8 +235,16 @@ async def get_current_price(symbol: str):
             logger.warning(f"Binance price fetch failed: {e}")
     
     # Forex/Stocks: Try Twelve Data
-    if "/" in symbol or symbol_upper in ["AAPL", "GOOGL", "MSFT", "TSLA", "AMZN"]:
-        quote = await fetch_twelve_data_quote(symbol)
+    # Convert EURUSD to EUR/USD format for Twelve Data
+    td_symbol = symbol
+    if len(symbol_upper) == 6 and symbol_upper.isalpha():
+        td_symbol = f"{symbol_upper[:3]}/{symbol_upper[3:]}"
+    
+    forex_symbols = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "USD/CAD", "XAU/USD"]
+    stock_symbols = ["AAPL", "GOOGL", "MSFT", "TSLA", "AMZN", "META", "NVDA", "SPY"]
+    
+    if td_symbol.upper() in forex_symbols or "/" in td_symbol or symbol_upper in stock_symbols:
+        quote = await fetch_twelve_data_quote(td_symbol)
         if quote and "price" in quote:
             # Cache the result
             if engine.redis:
