@@ -127,6 +127,7 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
   useEffect(() => {
     // Don't fetch until chart is initialized
     if (!chartRef.current) {
+      console.log('Chart not initialized yet');
       return;
     }
 
@@ -135,8 +136,10 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
       setError(null);
 
       try {
+        console.log('Fetching OHLC data for:', symbol, timeframe);
         const response = await tradeRoomService.getOHLC(symbol, timeframe, 300);
         const candles = response.candles;
+        console.log('Received candles:', candles?.length || 0);
 
         if (!candles || candles.length === 0) {
           setError('No data available');
@@ -158,9 +161,14 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
           color: c.close >= c.open ? 'rgba(34, 197, 94, 0.5)' : 'rgba(239, 68, 68, 0.5)',
         }));
 
+        console.log('Setting candle data, first item:', candleData[0]);
+        
         // Use refs to set data
         if (candleSeriesRef.current) {
           candleSeriesRef.current.setData(candleData);
+          console.log('Candle data set successfully');
+        } else {
+          console.log('candleSeriesRef is null!');
         }
         if (volumeSeriesRef.current) {
           volumeSeriesRef.current.setData(volumeData);
@@ -174,8 +182,8 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
           onPriceUpdate(candles[candles.length - 1].close);
         }
       } catch (err: any) {
-        setError(err.message || 'Failed to load chart data');
         console.error('Failed to fetch chart data:', err);
+        setError(err.message || 'Failed to load chart data');
       } finally {
         setLoading(false);
       }
