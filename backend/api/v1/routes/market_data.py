@@ -32,6 +32,12 @@ market_router = APIRouter(prefix="/market", tags=["Market Data"])
 TWELVE_DATA_API_KEY = os.environ.get("TWELVE_DATA_API_KEY", "")
 TWELVE_DATA_BASE_URL = "https://api.twelvedata.com"
 
+# Log if key is loaded
+if TWELVE_DATA_API_KEY:
+    logger.info(f"Twelve Data API key loaded: {TWELVE_DATA_API_KEY[:8]}...")
+else:
+    logger.warning("Twelve Data API key not found in environment")
+
 async def fetch_twelve_data_price(symbol: str) -> dict:
     """Fetch real-time price from Twelve Data"""
     if not TWELVE_DATA_API_KEY:
