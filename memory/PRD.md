@@ -114,12 +114,13 @@ tradeRoomService.getSMCAnalysis(symbol, tf)
 - Risk disclaimer footer
 
 ### Phase 2: Authentication ✅
-- Supabase JWT authentication
-- Email/password login/signup
-- Google OAuth integration
+- **Demo Auth System** (instant access without external dependencies)
+- Email/password login (demo credentials: demo@wetradedaily.com / demo123)
+- **Google OAuth simulation** (instant demo login)
+- **"Try Demo Instantly"** button for zero-friction access
+- Session persistence via localStorage
 - User roles (admin, paid_user, free_user)
-- Subscription status management
-- Protected routes
+- Subscription status (active, trial, expired)
 
 ### Phase 3: Trade Room ✅
 - **Mobile-first responsive design**
