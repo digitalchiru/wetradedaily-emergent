@@ -225,19 +225,75 @@ The following features use **demo/mock data**:
 ---
 
 ## Test Reports
-- **Backend Tests**: 24/24 passed (100%)
+- **Backend Tests**: 16/16 passed (100%) - User Accounts API
 - **Frontend Tests**: All features verified working
-- **Test File**: `/app/backend/tests/test_broker_xray.py`
-- **Report**: `/app/test_reports/iteration_1.json`
+- **Test Files**: 
+  - `/app/backend/tests/test_broker_xray.py`
+  - `/app/backend/tests/test_user_accounts.py`
+- **Reports**: 
+  - `/app/test_reports/iteration_1.json`
+  - `/app/test_reports/iteration_2.json`
 
 ---
 
 ## Last Updated
 - **Date**: February 22, 2026
-- **Version**: 3.2.0
-- **Status**: Broker X-Ray Enhanced with Real Data & Algorithms
+- **Version**: 3.3.0
+- **Status**: My Broker X-Ray Multi-Account Support Complete
 
-## Recent Changes (v3.2.0)
+## Recent Changes (v3.3.0)
+
+### Backend Import Fix
+- Fixed `ModuleNotFoundError` in `/app/backend/api/v1/routes/user_accounts.py`
+- Changed `from db.mongodb import get_database` to `from core.database import get_database`
+
+### My Broker X-Ray Enhancements (Complete)
+1. **Multi-Account Support (Max 3 Accounts)**
+   - Users can link up to 3 MT5/MT4 accounts
+   - Accounts cannot be disconnected once linked
+   - Account selector with visual indicators (1/3, 2/3, 3/3)
+
+2. **Date Range Filtering**
+   - 10 preset options: Today, Yesterday, This Week, Last Week, This Month, Last Month, This Quarter, YTD, Last 30 Days, Last 90 Days
+   - Custom date range picker
+   - API validates date ranges (max 365 days)
+
+3. **Daily P/L & Leakage Tracker**
+   - Daily breakdown table with: Date, Trades, W/L, Gross Profit, Gross Loss, Net P/L, Broker Cost, Win%
+   - High cost days (>25% of profit) are highlighted with warnings
+   - Only shows trading days (skips weekends with no trades)
+
+4. **Enhanced Trading Activity Analytics**
+   - Average trades per day
+   - Most active day and hour
+   - Most traded symbol
+   - Total/Avg/Max/Min lot sizes
+   - Session breakdown (Asian, London, NY)
+
+5. **Behavior Snapshot**
+   - Win/Loss streak tracking
+   - Holding time analysis (overall, winners, losers)
+   - Avg win/loss amounts
+   - Profit factor and Risk:Reward ratio
+   - Overtrading and revenge trade detection
+   - Behavioral warnings based on patterns
+
+### New API Endpoints
+```
+GET  /api/v1/user-accounts/profile/{user_id}        # Get/create user profile
+POST /api/v1/user-accounts/link-account/{user_id}   # Link MT5 account (max 3)
+GET  /api/v1/user-accounts/account-data/{account_id} # Get trading data with date filter
+GET  /api/v1/user-accounts/date-presets             # Get date range presets
+```
+
+### MOCKED: MT5/MT4 Integration
+- Connection form works but uses demo data
+- Real integration requires MetaApi setup
+- Demo banner displayed to users
+
+---
+
+## Previous Changes (v3.2.0)
 
 ### Sidebar Navigation Added to All Pages
 - Dashboard, Broker X-Ray, Performance Lab, Learning Hub now all have consistent sidebar navigation
