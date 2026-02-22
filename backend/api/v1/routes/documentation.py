@@ -697,7 +697,7 @@ async def get_documentation_raw():
     """Serve documentation as raw markdown (for AI crawlers)"""
     return PRODUCT_DOCUMENTATION
 
-@docs_router.get("/docs/json")
+@docs_router.get("/documentation/json")
 async def get_documentation_json():
     """Serve documentation as structured JSON"""
     return {
