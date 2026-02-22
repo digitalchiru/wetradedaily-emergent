@@ -34,7 +34,7 @@ const App = () => (
             <Route
               path="/trade-room"
               element={
-                <ProtectedRoute requireSubscription={true}>
+                <ProtectedRoute requireSubscription={false}>
                   <TradeRoom />
                 </ProtectedRoute>
               }
