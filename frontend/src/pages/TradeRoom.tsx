@@ -125,7 +125,7 @@ const TradeRoom = () => {
           {/* Chart Area */}
           <div className="flex-1 p-2">
             <div className="w-full h-full rounded-lg border border-border/50 overflow-hidden bg-[#0B0F19]">
-              <LightweightChart
+              <UPlotChart
                 key={`${selectedSymbol}-${selectedTimeframe}-${refreshKey}`}
                 symbol={selectedSymbol}
                 timeframe={selectedTimeframe}
