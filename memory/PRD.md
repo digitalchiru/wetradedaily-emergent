@@ -3,171 +3,167 @@
 ## Overview
 WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Money Concepts (SMC) analysis.
 
-## Current Status: ALL VERTICALS COMPLETE ✅
-
----
-
-## Architecture
-
-### Folder Structure
-```
-/app
-├── backend/
-│   ├── api/v1/
-│   │   ├── middleware/     # Auth, rate limiting
-│   │   ├── models/         # Pydantic models
-│   │   └── routes/         # API endpoints
-│   │       ├── auth.py
-│   │       ├── broker_xray.py
-│   │       ├── strategy_vault.py
-│   │       ├── performance_lab.py
-│   │       └── dashboard.py        # NEW
-│   ├── core/               # Config, settings
-│   ├── db/                 # MongoDB connection
-│   └── main.py             # FastAPI app
-│
-└── frontend/
-    └── src/
-        ├── components/
-        │   ├── trade-room/
-        │   ├── broker-xray/
-        │   ├── vault/
-        │   ├── performance-lab/
-        │   ├── landing/
-        │   └── ui/                 # Shadcn components
-        ├── services/
-        │   ├── dashboard.ts        # NEW
-        │   ├── performanceLab.ts
-        │   └── ...
-        └── pages/
-            ├── Dashboard.tsx       # NEW - Bloomberg-themed hub
-            ├── TradeRoomV2.tsx
-            ├── BrokerXRay.tsx
-            ├── StrategyWall.tsx
-            ├── PerformanceLab.tsx
-            └── LearningHub.tsx
-```
+## Current Status: ALL FEATURES COMPLETE ✅
 
 ---
 
 ## Last Updated
 - **Date**: February 22, 2026
-- **Version**: 5.0.0
-- **Status**: All Features Complete
+- **Version**: 6.0.0
+- **Status**: Profile Section Complete
 
 ---
 
 ## Completed Features
 
-### Phase 1: Landing Page ✅
-- Hero section with CTA
-- Feature highlights, Pricing, Testimonials, FAQ
+### Phase 1-7: Core Platform ✅
+- Landing Page, Authentication, Trade Room
+- Broker X-Ray, Strategy Vault, Learning Hub
+- Performance Lab, Dashboard
 
-### Phase 2: Authentication ✅
-- Demo Auth System
-- Google OAuth simulation
-- "Try Demo Instantly" button
+### Phase 8: Profile Section (NEW) ✅
 
-### Phase 3: Trade Room ✅
-- Mobile-first responsive design
-- Three-panel layout
-- Demo candlestick chart
-- SMC Analysis Panels
+Comprehensive user settings and account management:
 
-### Phase 4: Broker X-Ray ✅
-- 12 brokers with trust scores
-- Cost calculator & strategy survival
-- MT5/MT4 connection form (MOCKED)
-- Trade Community feed
+#### 1. Profile Tab
+- User info display (avatar, display name, username, email, member since)
+- Edit mode with editable fields
+- Profile picture placeholder
 
-### Phase 5: Strategy Vault ✅
-- 5 strategy cards with metrics
-- Request Access modal
-- My Licenses tab
-- Admin panel
+#### 2. Trading Rules Tab
+- **Trading Rules Questionnaire** for personalization:
+  - Max Risk per Trade (0.5-5%, default 2%)
+  - Max Trades per Day (1-20, default 5)
+  - Max Daily Loss (1-10%, default 5%)
+  - Max Losing Trades (2-5, default 3)
+  - Target R:R Ratio (1:1 to 1:3)
+  - Preferred Trading Sessions (Asia, London, NY, Overlap)
+  - Preferred Trading Pairs (XAUUSD, EURUSD, etc.)
+- 6 rule cards with current values
+- Customize button opens questionnaire modal
+- Rules used in analytics algorithms (future)
 
-### Phase 6: Learning Hub ✅
-- 6 modules with video lessons
-- Progress tracking
-- Full-screen video player
+#### 3. Connected Accounts Tab
+- List of MT4/MT5 connected accounts
+- For each account:
+  - Status (Connected/Disconnected)
+  - Balance, Equity, Leverage, Server info
+  - Edit account name
+  - View Financial Details modal
+  - Disconnect/Reconnect buttons
+- Empty state with link to Performance Lab
 
-### Phase 7: Performance Lab ✅
-- MT5 account connection (MOCKED)
-- Overview dashboard with metrics
-- Risk Engine with behavior detection
-- Trade Journal with split-view
-- AI Performance Insights
+#### 4. Settings Tab
+- **Privacy Settings** (Dashboard visibility):
+  - Show Total P/L ✓
+  - Show Win Rate ✓
+  - Show Balance ✓
+  - Show Equity ✓
+  - Show Monthly Return ✓
+  - Show Drawdown ✓
+- **Appearance**:
+  - Theme: Dark / Light / System
+  - Show Animations toggle
+- **Notifications**:
+  - Push Notifications
+  - Trade Alerts (community signals)
+  - Community Alerts
+  - Price Alerts
+  - Daily Summary
 
-### Phase 8: Dashboard (NEW) ✅
-Bloomberg-themed central command center:
-- **Market Ticker Bar**: Scrolling live prices (XAUUSD, EURUSD, BTCUSD, etc.)
-- **Greeting Header**: Time-based greeting with live date/time
-- **Account Summary**: Balance, Equity, Broker info, Account type badge
-- **Quick Stats**: Today's P/L, Win Rate, Open Trades, Risk Score
-- **Mini Performance Chart**: Weekly equity curve with Recharts
-- **Feature Cards**: 
-  - Trade Room (Charts & SMC Analysis)
-  - Performance Lab (Journal & Risk Intel)
-  - Broker X-Ray (Compare & Connect)
-  - Strategy Vault (Algo Strategies)
-  - Learning Hub (SMC Education)
-- **Recent Activity Feed**: Trades, Journal entries, Lessons, Strategy approvals
-- All cards clickable → Navigate to respective pages
+#### 5. Billing Tab
+- Current Plan display (Free/Pro)
+- Two subscription plans:
+  - **Pro Monthly**: $14.99/month (Most Popular)
+    - Full Performance Lab, Unlimited journaling
+    - AI insights, Risk detection, Strategy Vault
+    - Priority support, Trade alerts
+  - **Pro Quarterly**: $29.99/quarter (33% savings)
+    - Everything in Monthly
+    - Exclusive strategy templates
+    - 1-on-1 onboarding call
+- Subscribe buttons (visual only - no payment integration)
+
+#### 6. Security Tab
+- Sign-in Method display (Email & Password / Google)
+- Change Password button (email auth only)
+- Last password change date
+- Active Sessions list:
+  - Device type, name, browser
+  - IP address, location
+  - Last active timestamp
+  - "This device" badge for current
+  - Revoke button for other sessions
 
 ---
 
 ## API Endpoints
 
-### Dashboard API (NEW)
+### Profile API
 ```
-GET /api/v1/dashboard              # All dashboard data
-GET /api/v1/dashboard/market-tickers  # Live price tickers
-GET /api/v1/dashboard/quick-stats     # Quick stat cards
-GET /api/v1/dashboard/recent-activity # Activity feed
+GET  /api/v1/profile                    # User profile
+PUT  /api/v1/profile                    # Update profile
+GET  /api/v1/profile/trading-rules      # Trading rules
+PUT  /api/v1/profile/trading-rules      # Update rules
+GET  /api/v1/profile/onboarding-questions # Questionnaire
+POST /api/v1/profile/onboarding         # Submit answers
+GET  /api/v1/profile/accounts           # Connected accounts
+POST /api/v1/profile/accounts           # Add account
+PUT  /api/v1/profile/accounts/{id}      # Update account name
+GET  /api/v1/profile/accounts/{id}/financials # Account details
+POST /api/v1/profile/accounts/{id}/disconnect  # Disconnect
+POST /api/v1/profile/accounts/{id}/reconnect   # Reconnect
+GET  /api/v1/profile/settings/privacy     # Privacy settings
+PUT  /api/v1/profile/settings/privacy     # Update privacy
+GET  /api/v1/profile/settings/appearance  # Appearance
+PUT  /api/v1/profile/settings/appearance  # Update appearance
+GET  /api/v1/profile/settings/notifications # Notifications
+PUT  /api/v1/profile/settings/notifications # Update notifications
+GET  /api/v1/profile/billing/plans        # Available plans
+GET  /api/v1/profile/billing/subscription # Current subscription
+POST /api/v1/profile/billing/subscribe/{plan} # Subscribe (mock)
+GET  /api/v1/profile/security             # Security info
+GET  /api/v1/profile/security/sessions    # Active sessions
+DELETE /api/v1/profile/security/sessions/{id} # Revoke session
+POST /api/v1/profile/security/change-password # Change password
 ```
 
-### Performance Lab API
-```
-POST /api/v1/performance-lab/connect
-GET  /api/v1/performance-lab/overview
-GET  /api/v1/performance-lab/risk
-GET  /api/v1/performance-lab/trades
-POST /api/v1/performance-lab/journal
-GET  /api/v1/performance-lab/insights
-```
+---
+
+## Test Reports
+- `/app/test_reports/iteration_7.json` - Profile (24/24 tests)
+- `/app/test_reports/iteration_6.json` - Dashboard (18/18 tests)
+- `/app/test_reports/iteration_5.json` - Performance Lab (16/16 tests)
 
 ---
 
 ## MOCKED APIs Notice
 
 All features use **demo/mock data**:
-- Dashboard data (all endpoints)
-- MT5 account connection
+- Profile data (hardcoded demo user)
+- Trading rules (default values)
+- Connected accounts (empty initially)
+- Billing/subscription (no real payments)
+- Security sessions (mock devices)
+- MT5/MT4 connections
 - Trade Room market data
-- Performance Lab metrics
-
----
-
-## Test Reports
-- `/app/test_reports/iteration_6.json` - Dashboard (18/18 tests)
-- `/app/test_reports/iteration_5.json` - Performance Lab (16/16 tests)
 
 ---
 
 ## Upcoming Tasks (P0)
-- [ ] Integrate MetaApi for real MT5/MT4 connection
+- [ ] Integrate MetaApi for real MT5/MT4
 - [ ] Connect Google Auth to backend
+- [ ] Integrate Razorpay for payments
 
 ## Upcoming Tasks (P1)
-- [ ] WebSocket integration for real-time data
-- [ ] Live market data from Binance/exchanges
-- [ ] Dynamic watchlist management
+- [ ] WebSocket for real-time data
+- [ ] Apply trading rules to Performance Lab analytics
+- [ ] Real notification push with service worker
 
 ## Future Tasks (P2-P3)
-- [ ] Payment gateway (Razorpay)
+- [ ] Two-factor authentication
 - [ ] AI-powered market commentary
-- [ ] Real-time community posting
-- [ ] Strategy file watermarking
+- [ ] Social trading features
 
 ---
 
@@ -182,5 +178,5 @@ All features use **demo/mock data**:
 
 ## Credentials for Testing
 - **Demo Login**: Click "Try Demo Instantly"
-- **Dashboard**: Auto-loads with mock data
-- **Performance Lab**: Connect with Exness, Account: 289401, Password: demo123
+- **Profile**: Auto-loads with demo user data
+- **Performance Lab**: Exness, 289401, demo123
