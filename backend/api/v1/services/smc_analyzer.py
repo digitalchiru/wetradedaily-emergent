@@ -365,6 +365,8 @@ class SMCAnalyzer:
                     filled_percent = (filled_amount / gap_size) * 100 if gap_size > 0 else 0
                     
                     if filled_percent < 100:  # Only show unfilled or partially filled
+                        ts = df.index[i]
+                        ts_str = ts.isoformat() if hasattr(ts, 'isoformat') else str(ts)
                         fvgs.append(FairValueGap(
                             type="bullish",
                             top=round(gap_top, 2),
@@ -373,7 +375,7 @@ class SMCAnalyzer:
                             size=round(gap_size, 2),
                             size_percent=round((gap_size / current_price) * 100, 3),
                             filled_percent=round(min(filled_percent, 100), 1),
-                            timestamp=df.index[i] if hasattr(df.index[i], 'isoformat') else datetime.utcnow()
+                            timestamp=ts_str
                         ))
             
             # Bearish FVG: Gap down
