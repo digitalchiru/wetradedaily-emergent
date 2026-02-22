@@ -131,15 +131,19 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
 
         {/* Demo Trader Card */}
         <div className="mx-4 mb-4">
-          <div className="bg-primary/15 border border-primary/20 rounded-xl p-3 flex items-center gap-3">
+          <button 
+            onClick={() => handleNavClick('/profile')}
+            className="w-full bg-primary/15 border border-primary/20 rounded-xl p-3 flex items-center gap-3 hover:bg-primary/20 transition-colors"
+          >
             <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
               <User className="w-5 h-5 text-primary" />
             </div>
-            <div>
+            <div className="text-left flex-1">
               <p className="font-medium text-sm text-foreground">Demo Trader</p>
               <p className="text-[11px] text-muted-foreground">Free Trial · 14 days left</p>
             </div>
-          </div>
+            <ChevronRight className="w-4 h-4 text-primary/50" />
+          </button>
         </div>
 
         {/* Navigation */}
