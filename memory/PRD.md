@@ -364,10 +364,9 @@ POST /api/v1/broker-xray/community/post/{id}/upvote  # Upvote post
 - [ ] OAuth providers (Google fully integrated with backend)
 - [ ] Payment gateway (Razorpay)
 - [ ] AI-powered market commentary
-- [ ] Strategy Vault feature
-- [ ] Performance Lab feature
-- [ ] Learning Hub feature
 - [ ] Real-time community posting
+- [ ] Strategy file watermarking for downloads
+- [ ] Video content upload system for Learning Hub
 
 ---
 
