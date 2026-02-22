@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { 
   Shield, CheckCircle2, XCircle, Clock, Search, Filter, RefreshCw,
   User, Mail, Send, Wallet, Eye, ChevronDown, AlertTriangle, FileText,
-  Download, MoreVertical, Ban
+  Download, MoreVertical, Ban, Menu
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { strategyVaultService, AccessRequest, License, VerificationStatus } from "@/services/strategyVault";
 import { cn } from "@/lib/utils";
 import TickerBar from "@/components/trade-room/TickerBar";
+import { AppSidebar } from "@/components/shared/AppSidebar";
 
 type AdminTab = "requests" | "licenses";
 
