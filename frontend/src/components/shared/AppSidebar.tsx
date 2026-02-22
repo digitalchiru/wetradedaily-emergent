@@ -69,8 +69,7 @@ const navItems = [
     label: 'Learning Hub', 
     icon: GraduationCap, 
     path: '/learning-hub',
-    description: 'SMC education & tuto...',
-    badge: 'Soon'
+    description: 'SMC education & tutorials'
   },
 ];
 
