@@ -29,8 +29,12 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_ID: str = os.environ.get("RAZORPAY_KEY_ID", "")
     RAZORPAY_KEY_SECRET: str = os.environ.get("RAZORPAY_KEY_SECRET", "")
     
+    # Market Data APIs
+    TWELVE_DATA_API_KEY: str = os.environ.get("TWELVE_DATA_API_KEY", "")
+    
     class Config:
         env_file = ".env"
+        extra = "ignore"  # Ignore extra fields in .env
 
 @lru_cache()
 def get_settings() -> Settings:
