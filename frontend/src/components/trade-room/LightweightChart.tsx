@@ -20,7 +20,14 @@ export function LightweightChart({ symbol, timeframe, onPriceUpdate }: Lightweig
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
-    const chart = createChart(chartContainerRef.current, {
+    // Get initial dimensions
+    const container = chartContainerRef.current;
+    const width = container.clientWidth || 800;
+    const height = container.clientHeight || 400;
+
+    const chart = createChart(container, {
+      width,
+      height,
       layout: {
         background: { color: '#0B0F19' },
         textColor: '#9CA3AF',
