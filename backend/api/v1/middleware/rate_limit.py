@@ -23,6 +23,6 @@ def rate_limit(limit: str = "60/minute"):
     return limiter.limit(limit)
 
 # Specific rate limits for different endpoints
-AUTH_RATE_LIMIT = "10/minute"  # Stricter for auth endpoints
-API_RATE_LIMIT = "60/minute"   # Standard API rate
-HEAVY_RATE_LIMIT = "10/minute" # For resource-intensive endpoints
+AUTH_RATE_LIMIT = "10/minute"
+API_RATE_LIMIT = "60/minute"
+HEAVY_RATE_LIMIT = "10/minute"
