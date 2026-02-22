@@ -308,17 +308,21 @@ async def get_candles(
         except Exception as e:
             logger.warning(f"Binance candles failed: {e}")
     
+    # Convert EURUSD to EUR/USD format for Twelve Data
+    td_symbol = symbol
+    if len(symbol_upper) == 6 and symbol_upper.isalpha():
+        td_symbol = f"{symbol_upper[:3]}/{symbol_upper[3:]}"
+    
     # Forex/Stocks: Try Twelve Data
-    if "/" in symbol or not (symbol_upper.endswith("USDT") or symbol_upper.endswith("BTC")):
-        candles = await fetch_twelve_data_candles(symbol, interval, limit)
-        if candles:
-            return {
-                "symbol": symbol_upper,
-                "interval": interval,
-                "candles": [c.to_dict() for c in candles],
-                "count": len(candles),
-                "source": "twelvedata"
-            }
+    candles = await fetch_twelve_data_candles(td_symbol, interval, limit)
+    if candles:
+        return {
+            "symbol": symbol_upper,
+            "interval": interval,
+            "candles": [c.to_dict() for c in candles],
+            "count": len(candles),
+            "source": "twelvedata"
+        }
     
     raise HTTPException(status_code=400, detail="Symbol not supported or data unavailable")
 
