@@ -3,7 +3,7 @@
 ## Overview
 WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Money Concepts (SMC) analysis.
 
-## Current Status: Trade Room MVP Complete ✅
+## Current Status: Broker X-Ray Feature Complete ✅
 
 ---
 
@@ -15,8 +15,8 @@ WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Mo
 ├── backend/
 │   ├── api/v1/
 │   │   ├── middleware/     # Auth, rate limiting
-│   │   ├── models/         # Pydantic models
-│   │   └── routes/         # API endpoints
+│   │   ├── models/         # Pydantic models (user.py, broker.py, etc.)
+│   │   └── routes/         # API endpoints (auth.py, broker_xray.py, etc.)
 │   ├── core/               # Config, settings
 │   ├── db/                 # MongoDB connection
 │   ├── services/           # Business logic (smc_analyzer.py)
@@ -25,80 +25,32 @@ WeTradeDaily is an institutional-grade trading SaaS platform focused on Smart Mo
 └── frontend/
     └── src/
         ├── components/
-        │   ├── trade-room/
-        │   │   ├── BiasIndicator.tsx       # Bullish/Bearish/Neutral display
-        │   │   ├── ConfidenceScore.tsx     # AI confidence gauge
-        │   │   ├── DemoChart.tsx           # Canvas-based candlestick chart
-        │   │   ├── MobileWatchlist.tsx     # Responsive watchlist
-        │   │   ├── SMCPanels.tsx           # Accordion SMC analysis panels
-        │   │   ├── TimeframeSelector.tsx   # Timeframe selection
-        │   │   └── index.ts                # Component exports
-        │   ├── auth/                       # Auth components
-        │   ├── landing/                    # Landing page sections
-        │   └── ui/                         # Shadcn components
+        │   ├── trade-room/         # Trade Room components
+        │   ├── broker-xray/        # Broker X-Ray components
+        │   │   ├── SuggestedBrokers.tsx   # Broker analysis & cost calculator
+        │   │   ├── MyBrokerXRay.tsx       # MT5 connection & dashboard
+        │   │   └── TradeCommunity.tsx     # Community feed
+        │   ├── auth/               # Auth components
+        │   ├── landing/            # Landing page sections
+        │   └── ui/                 # Shadcn components
         │
         ├── services/
-        │   ├── mockData.ts                 # Demo data service
-        │   ├── api.ts                      # API client
-        │   └── tradeRoom.ts                # Trade room API service
+        │   ├── mockData.ts         # Demo data service
+        │   ├── api.ts              # API client
+        │   ├── tradeRoom.ts        # Trade room API service
+        │   └── brokerXray.ts       # Broker X-Ray API service
         │
         ├── types/
-        │   └── tradeRoom.ts                # TypeScript interfaces
+        │   └── tradeRoom.ts        # TypeScript interfaces
         │
         ├── pages/
-        │   ├── Index.tsx                   # Landing page
-        │   ├── Auth.tsx                    # Login/Signup
-        │   ├── TradeRoomV2.tsx             # Main trade room (current)
+        │   ├── Index.tsx           # Landing page
+        │   ├── DemoAuth.tsx        # Demo Login/Signup
+        │   ├── TradeRoomV2.tsx     # Main trade room
+        │   ├── BrokerXray.tsx      # Broker X-Ray page
         │   └── ...other pages
         │
-        └── hooks/                          # Custom React hooks
-```
-
-### Component Hierarchy
-```
-TradeRoomV2 (Page)
-├── Header
-│   ├── Logo
-│   ├── Symbol & Price Display
-│   ├── TimeframeSelector
-│   ├── BiasIndicator
-│   ├── ConfidenceScore
-│   └── Action Buttons (Refresh, Settings)
-│
-├── Left Panel (Watchlist)
-│   └── MobileWatchlist
-│       ├── Search & Filter
-│       ├── Favorites Toggle
-│       └── WatchlistRow[] (per symbol)
-│
-├── Center Panel (Chart)
-│   └── DemoChart
-│       ├── Canvas (candlesticks + volume)
-│       ├── Price axis
-│       ├── Time axis
-│       └── Current price line
-│
-└── Right Panel (SMC Analysis)
-    └── SMCPanels
-        ├── MarketStructurePanel
-        ├── LiquidityZonesPanel
-        ├── FairValueGapsPanel
-        ├── OrderBlocksPanel
-        ├── PremiumDiscountPanel
-        └── RiskModelPanel
-```
-
-### Service Layer Structure
-```typescript
-// services/mockData.ts
-getMockOHLC(symbol, timeframe, limit)    → OHLCCandle[]
-getMockWatchlist()                        → WatchlistItem[]
-getMockSMCAnalysis(symbol, timeframe)    → SMCAnalysis
-getMockPrice(symbol)                      → number
-
-// services/tradeRoom.ts (for real API)
-tradeRoomService.getOHLC(symbol, tf, limit)
-tradeRoomService.getSMCAnalysis(symbol, tf)
+        └── hooks/                  # Custom React hooks
 ```
 
 ---
@@ -120,7 +72,6 @@ tradeRoomService.getSMCAnalysis(symbol, tf)
 - **"Try Demo Instantly"** button for zero-friction access
 - Session persistence via localStorage
 - User roles (admin, paid_user, free_user)
-- Subscription status (active, trial, expired)
 
 ### Phase 3: Trade Room ✅
 - **Mobile-first responsive design**
@@ -129,29 +80,104 @@ tradeRoomService.getSMCAnalysis(symbol, tf)
 - **Timeframe selector** (1m, 5m, 15m, 1H, 4H, 1D, 1W)
 - **Bias indicator** (Bullish/Bearish/Neutral with strength)
 - **Confidence score** (0-100% with visual gauge)
-- **SMC Analysis Panels** (accordion-style):
-  - Market Structure (trend, HH/HL, BOS/CHoCH)
-  - Liquidity Zones (buy-side/sell-side with strength)
-  - Fair Value Gaps (filled percentage, age)
-  - Order Blocks (active/mitigated)
-  - Premium/Discount (zone visualization)
-  - Risk Model (Entry, SL, TP, R:R ratio)
+- **SMC Analysis Panels** (accordion-style)
+
+### Phase 4: Broker X-Ray ✅ (NEW - Feb 22, 2026)
+
+#### Overview
+A comprehensive broker analysis and connection feature that helps traders:
+1. Compare brokers with detailed trust scores and cost analysis
+2. Connect their MT5/MT4 trading accounts
+3. View community trade ideas and discussions
+
+#### Suggested Brokers Tab
+- **Broker Database**: 12 brokers with detailed information
+  - IC Markets, Pepperstone, Exness, XM, FXTM, Zerodha, Angel One, OANDA, FxPro, AvaTrade, HFM, IG Markets
+- **Trust Score Analysis** (0-100):
+  - Regulation Tier (1-3)
+  - Years Operating
+  - Fund Segregation
+  - Negative Balance Protection
+  - Regulatory Actions
+- **Cost Calculator**:
+  - Account Size, Lot Size, Trades/Day, Days/Month
+  - Spread, Commission, Slippage, Swap calculations
+  - Monthly cost estimation
+- **Strategy Survival Analysis**:
+  - Win Rate, Risk:Reward, Trades/Month
+  - Edge Before/After broker costs
+  - Edge Erosion percentage
+- **Capital Requirements**:
+  - Margin Required
+  - Min Safe Capital (2% risk rule)
+  - Recommended Capital
+- **Volatility Behavior**:
+  - Normal/Worst/NFP Spread analysis
+  - Stability Score
+- **Risk Flags**:
+  - High leverage warnings
+  - Regulatory concerns
+  - Spread spike alerts
+- **Search & Filter**:
+  - Search by broker name
+  - Filter by tags (Forex, Crypto, Indian Markets, Low Spread, Scalping, etc.)
+
+#### My Broker X-Ray Tab
+- **MT5/MT4 Connection Form**:
+  - Broker selection dropdown (API-populated)
+  - Server selection (MT5/MT4 servers)
+  - Account ID input
+  - Investor password (read-only access)
+  - Help section explaining the process
+- **Trading Dashboard** (after connection):
+  - Account Summary (Balance, Equity, Margin, Profit)
+  - Trading Summary (Total trades, Win Rate, Net P/L)
+  - Broker Charges Summary (Commission, Swap, % of profit)
+  - Monthly Leakage Tracker (cost breakdown by month)
+  - Trading Activity Stats
+  - Behavior Snapshot (Win/Loss streaks, Holding times)
+  - Alerts (High charges, Loss streaks, Symbol concentration)
+- **Demo Mode**: Currently uses mock data (real MT5 integration requires MetaApi)
+
+#### Trade Community Tab
+- **Community Feed**:
+  - Official WeTradeDaily posts (pinned)
+  - User trade ideas with LONG/SHORT direction
+  - Symbol tags, chart placeholders
+  - Like and Upvote functionality
+- **Trending Sections**:
+  - Top Performing setups
+  - Most Discussed Brokers
+  - Highest Win Rate Setups
+- **Mobile-friendly horizontal scroll** for trending
+
+#### API Endpoints
+```
+GET  /api/v1/broker-xray/suggested           # List suggested brokers
+GET  /api/v1/broker-xray/broker/{id}         # Get broker details
+GET  /api/v1/broker-xray/servers/{id}        # Get MT5/MT4 servers
+POST /api/v1/broker-xray/connect             # Connect MT5 account (DEMO)
+GET  /api/v1/broker-xray/account/{id}/stats  # Get trading stats (DEMO)
+GET  /api/v1/broker-xray/account/{id}/history # Get trade history (DEMO)
+GET  /api/v1/broker-xray/community/feed      # Get community posts
+POST /api/v1/broker-xray/community/post/{id}/like    # Like post
+POST /api/v1/broker-xray/community/post/{id}/upvote  # Upvote post
+```
 
 ---
 
 ## Mobile Responsiveness
 
 ### Breakpoints
-- **Mobile** (< 768px): Stacked layout, slide-up analysis panel
-- **Tablet** (768px - 1024px): Horizontal watchlist, hidden side panels
-- **Desktop** (> 1024px): Full 3-panel layout
+- **Mobile** (< 768px): Stacked layout, slide-up panels
+- **Tablet** (768px - 1024px): Horizontal scroll for lists
+- **Desktop** (> 1024px): Full multi-panel layout
 
 ### Mobile Features
-1. **Hamburger menu** for full watchlist access
-2. **Horizontal scroll watchlist** for quick symbol switching
-3. **Bottom sheet** for SMC analysis (slide up)
+1. **Hamburger menu** for navigation
+2. **Horizontal scroll** for broker cards, trending items
+3. **Bottom sheet** for analysis panels
 4. **Touch-optimized** buttons and controls
-5. **Collapsed/expanded states** for space efficiency
 
 ---
 
@@ -159,7 +185,7 @@ tradeRoomService.getSMCAnalysis(symbol, tf)
 - **Frontend**: React 18, TypeScript, Vite, TailwindCSS
 - **Backend**: FastAPI, Python, Pydantic
 - **Database**: MongoDB (Motor async driver)
-- **Auth**: Supabase (JWT)
+- **Auth**: Demo Auth System (Supabase prepared for future)
 - **UI**: Shadcn/ui components
 
 ---
@@ -168,44 +194,45 @@ tradeRoomService.getSMCAnalysis(symbol, tf)
 - [ ] WebSocket integration for real-time data
 - [ ] Connect to Binance US API for live prices
 - [ ] Dynamic watchlist management (add/remove symbols)
-- [ ] Re-enable protected routes for Trade Room
+- [ ] Real MT5 integration via MetaApi
 
 ## Future Tasks (P2-P3)
-- [ ] OAuth providers (Google fully integrated)
+- [ ] OAuth providers (Google fully integrated with backend)
 - [ ] Payment gateway (Razorpay)
 - [ ] AI-powered market commentary
-- [ ] Broker X-Ray feature
-- [ ] Strategy Vault
-- [ ] Performance Lab
-- [ ] Learning Hub
+- [ ] Strategy Vault feature
+- [ ] Performance Lab feature
+- [ ] Learning Hub feature
+- [ ] Real-time community posting
 
 ---
 
-## Architecture Ready For
+## MOCKED APIs Notice
 
-### WebSocket Integration
-```typescript
-// Future: services/websocket.ts
-class WebSocketService {
-  connect(symbols: string[])
-  subscribe(symbol: string, callback: (data) => void)
-  unsubscribe(symbol: string)
-}
-```
+The following features use **demo/mock data**:
 
-### Real Data Integration
-- Mock data service mirrors real API response structure
-- Simple swap from `getMockOHLC` to `tradeRoomService.getOHLC`
-- Type definitions ready for all data shapes
+### MT5 Connection (Broker X-Ray)
+- `POST /api/v1/broker-xray/connect` - Returns mock connection success
+- `GET /api/v1/broker-xray/account/{id}/stats` - Returns mock trading statistics
+- `GET /api/v1/broker-xray/account/{id}/history` - Returns mock trade history
 
-### AI Overlays
-- Analysis panels structured for AI commentary
-- Confidence score ready for ML integration
-- Bias calculation pluggable with AI model
+**Real Implementation Requirement**: MetaApi (metaapi.cloud) setup needed for actual MT5/MT4 integration
+
+### Trade Room Data
+- OHLC chart data is generated mock data
+- SMC analysis panels use calculated mock values
+
+---
+
+## Test Reports
+- **Backend Tests**: 24/24 passed (100%)
+- **Frontend Tests**: All features verified working
+- **Test File**: `/app/backend/tests/test_broker_xray.py`
+- **Report**: `/app/test_reports/iteration_1.json`
 
 ---
 
 ## Last Updated
 - **Date**: February 22, 2026
-- **Version**: 2.0.0
-- **Status**: Trade Room MVP Complete
+- **Version**: 3.0.0
+- **Status**: Broker X-Ray Feature Complete (DEMO MODE)
