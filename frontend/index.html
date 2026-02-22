@@ -2,29 +2,56 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- TODO: Set the document title to the name of your application -->
-    <title>Wetradedaily | Trader Operating system</title>
-    <meta name="description" content="Built for traders">
-    <meta name="author" content="Lovable" />
-
-    <!-- TODO: Update og:title to match your application name -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     
+    <!-- Primary Meta Tags -->
+    <title>WeTradeDaily | Institutional Trader Operating System</title>
+    <meta name="title" content="WeTradeDaily | Institutional Trader Operating System" />
+    <meta name="description" content="An institutional-grade trader operating system combining smart money execution, broker cost intelligence, automation access, and behavioral analytics." />
+    <meta name="author" content="WeTradeDaily" />
+    <meta name="keywords" content="trading, forex, smart money, ICT, broker analysis, trading platform, MT5, MetaTrader, institutional trading" />
     
+    <!-- Theme and PWA -->
+    <meta name="theme-color" content="#00c853" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="WeTradeDaily" />
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    
+    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/86b69c03-4e6a-447f-a610-384c0e959a1a?Expires=1771714631&amp;GoogleAccessId=go-api-on-aws%40gpt-engineer-390607.iam.gserviceaccount.com&amp;Signature=lbKjWjiOrQfrjnQRedzkUWDs0FQX3GxpfcvLRmnLTFjiTvCbmu6XBWFm5jz30%2B7WZoAwNx8O4yMdDJfKDfc1DLfXRMZnRnInKy2y3T2AJshfFaHyRTL%2FrKuXvmEf7HYZ3n9pppr%2FbYS7eayuCURQuYowQSZnJKQm9IuJsidsg2nh7L6p3lMU71ZwifFNjCZovJTxCjwxJiSzn1vjJXOc71r3LIa%2BXG95vf1galyK7kddh9QklpOm%2FUmm%2F0wNxljYB7PxYz%2BrWt4ydgpt2MrbNbx1j%2FIGMdhpdccaXtyqSaxbp%2F5OrNDzW8WWBjO%2BC6vY4khez%2BMnNVcHAIKIaMC7zQ%3D%3D">
+    <meta property="og:url" content="https://wetradedaily.com/" />
+    <meta property="og:title" content="WeTradeDaily | Institutional Trader Operating System" />
+    <meta property="og:description" content="An institutional-grade trader operating system combining smart money execution, broker cost intelligence, automation access, and behavioral analytics." />
+    <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/86b69c03-4e6a-447f-a610-384c0e959a1a" />
 
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@Lovable" />
-    <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/86b69c03-4e6a-447f-a610-384c0e959a1a?Expires=1771714631&amp;GoogleAccessId=go-api-on-aws%40gpt-engineer-390607.iam.gserviceaccount.com&amp;Signature=lbKjWjiOrQfrjnQRedzkUWDs0FQX3GxpfcvLRmnLTFjiTvCbmu6XBWFm5jz30%2B7WZoAwNx8O4yMdDJfKDfc1DLfXRMZnRnInKy2y3T2AJshfFaHyRTL%2FrKuXvmEf7HYZ3n9pppr%2FbYS7eayuCURQuYowQSZnJKQm9IuJsidsg2nh7L6p3lMU71ZwifFNjCZovJTxCjwxJiSzn1vjJXOc71r3LIa%2BXG95vf1galyK7kddh9QklpOm%2FUmm%2F0wNxljYB7PxYz%2BrWt4ydgpt2MrbNbx1j%2FIGMdhpdccaXtyqSaxbp%2F5OrNDzW8WWBjO%2BC6vY4khez%2BMnNVcHAIKIaMC7zQ%3D%3D">
-    <meta property="og:title" content="Wetradedaily | Trader Operating system">
-  <meta name="twitter:title" content="Wetradedaily | Trader Operating system">
-  <meta property="og:description" content="Built for traders">
-  <meta name="twitter:description" content="Built for traders">
-</head>
+    <meta name="twitter:url" content="https://wetradedaily.com/" />
+    <meta name="twitter:title" content="WeTradeDaily | Institutional Trader Operating System" />
+    <meta name="twitter:description" content="An institutional-grade trader operating system combining smart money execution, broker cost intelligence, automation access, and behavioral analytics." />
+    <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/86b69c03-4e6a-447f-a610-384c0e959a1a" />
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  </head>
 
-  <body>
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- Prevent iOS zoom on input focus -->
+    <script>
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+        document.addEventListener('gesturestart', function(e) {
+          e.preventDefault();
+        });
+      }
+    </script>
   </body>
 </html>
