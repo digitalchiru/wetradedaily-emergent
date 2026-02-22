@@ -109,6 +109,7 @@ from api.v1.routes.analytics import analytics_router
 from api.v1.routes.health import health_router
 from api.v1.routes.subscriptions import subscriptions_router
 from api.v1.routes.trade_room import trade_room_router
+from api.v1.routes.broker_xray import broker_xray_router
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
@@ -117,6 +118,7 @@ app.include_router(subscriptions_router, prefix="/api/v1")
 app.include_router(market_router, prefix="/api/v1")
 app.include_router(analytics_router, prefix="/api/v1")
 app.include_router(trade_room_router, prefix="/api/v1")
+app.include_router(broker_xray_router, prefix="/api/v1")
 
 # Root endpoint
 @app.get("/api")
