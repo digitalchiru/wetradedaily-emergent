@@ -287,10 +287,10 @@ async def get_my_licenses(
             if days_left <= 0:
                 lic["status"] = LicenseStatus.EXPIRED.value
     
-    active_count = sum(1 for l in licenses if l.get("status") == LicenseStatus.ACTIVE.value)
+    active_count = sum(1 for lic_item in licenses if lic_item.get("status") == LicenseStatus.ACTIVE.value)
     
     return LicensesListResponse(
-        licenses=[License(**l) for l in licenses],
+        licenses=[License(**lic_item) for lic_item in licenses],
         total=len(licenses),
         active_count=active_count
     )
