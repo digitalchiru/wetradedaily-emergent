@@ -165,6 +165,8 @@ app.include_router(profile_router, prefix="/api/v1")
 app.include_router(realtime_market_router, prefix="/api/v1")
 app.include_router(ws_router, prefix="/api/v1")
 app.include_router(notifications_router, prefix="/api/v1")
+app.include_router(payments_router, prefix="/api/v1")
+app.include_router(webhook_router, prefix="/api")
 
 # Documentation routes (no /api prefix - served at root)
 app.include_router(docs_router)
