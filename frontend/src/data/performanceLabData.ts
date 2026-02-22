@@ -1,38 +1,123 @@
+/**
+ * Performance Lab Data - Types and Mock Data
+ */
+
 export interface Trade {
   id: string;
+  ticket_id: string;
+  account_id: string;
   symbol: string;
-  direction: "Long" | "Short";
-  entryPrice: number;
-  exitPrice: number;
-  pnl: number;
-  lotSize: number;
-  openTime: string;
-  closeTime: string;
+  direction: "buy" | "sell";
+  lot_size: number;
+  entry_price: number;
+  exit_price: number;
+  stop_loss?: number;
+  take_profit?: number;
+  open_time: string;
+  close_time: string;
   commission: number;
   swap: number;
-  status: "NEW" | "JOURNALED";
+  profit: number;
+  session: "Asia" | "London" | "NY" | "Overlap";
+  risk_percent: number;
+  r_multiple: number;
+  trade_duration_minutes: number;
+  journal_status: "NEW" | "JOURNALED";
 }
 
 export interface JournalEntry {
-  tradeId: string;
-  preMarketAnalysis: string;
-  postTradeReview: string;
-  emotions: string;
-  lessonLearned: string;
-  rating: number;
+  id: string;
+  trade_id: string;
+  pre_market_analysis: string;
+  post_trade_review: string;
+  emotions_during_trade: string;
+  lesson_learned: string;
+  trade_rating: number;
   checklist: Record<string, boolean>;
+  setup_type?: string;
+  tags: string[];
+  created_at: string;
+  updated_at?: string;
 }
 
-export const mockTrades: Trade[] = [
-  { id: "t1", symbol: "XAGUSD", direction: "Long", entryPrice: 116.83, exitPrice: 116.68, pnl: -148.00, lotSize: 0.2, openTime: "Jan 30, 2026, 02:33", closeTime: "Jan 30, 2026, 03:15", commission: -1.2, swap: 0, status: "NEW" },
-  { id: "t2", symbol: "XAGUSD", direction: "Long", entryPrice: 116.87, exitPrice: 116.45, pnl: -158.00, lotSize: 0.2, openTime: "Jan 30, 2026, 02:32", closeTime: "Jan 30, 2026, 03:10", commission: -1.2, swap: 0, status: "NEW" },
-  { id: "t3", symbol: "XAUUSD", direction: "Short", entryPrice: 5361.01, exitPrice: 5360.50, pnl: 3.77, lotSize: 0.01, openTime: "Jan 29, 2026, 23:13", closeTime: "Jan 29, 2026, 23:45", commission: -0.7, swap: 0, status: "NEW" },
-  { id: "t4", symbol: "XAUUSD", direction: "Short", entryPrice: 5368.85, exitPrice: 5365.20, pnl: 11.61, lotSize: 0.03, openTime: "Jan 29, 2026, 23:09", closeTime: "Jan 29, 2026, 23:40", commission: -0.7, swap: 0, status: "NEW" },
-  { id: "t5", symbol: "XAUUSD", direction: "Short", entryPrice: 5355.63, exitPrice: 5356.20, pnl: -2.00, lotSize: 0.01, openTime: "Jan 29, 2026, 23:45", closeTime: "Jan 30, 2026, 00:10", commission: -0.7, swap: 0, status: "NEW" },
-  { id: "t6", symbol: "XAUUSD", direction: "Short", entryPrice: 5352.86, exitPrice: 5354.10, pnl: -4.77, lotSize: 0.01, openTime: "Jan 29, 2026, 22:30", closeTime: "Jan 29, 2026, 23:00", commission: -0.7, swap: 0, status: "NEW" },
-  { id: "t7", symbol: "EURUSD", direction: "Long", entryPrice: 1.0845, exitPrice: 1.0872, pnl: 27.00, lotSize: 0.1, openTime: "Jan 28, 2026, 14:00", closeTime: "Jan 28, 2026, 16:30", commission: -0.5, swap: -0.12, status: "NEW" },
-  { id: "t8", symbol: "GBPUSD", direction: "Short", entryPrice: 1.2510, exitPrice: 1.2485, pnl: 25.00, lotSize: 0.1, openTime: "Jan 28, 2026, 10:00", closeTime: "Jan 28, 2026, 12:45", commission: -0.5, swap: 0, status: "NEW" },
-];
+export interface MT5Account {
+  id: string;
+  user_id: string;
+  broker: string;
+  account_id: string;
+  account_type: string;
+  balance: number;
+  equity: number;
+  margin: number;
+  free_margin: number;
+  margin_level: number;
+  is_connected: boolean;
+  last_synced: string;
+  health: "Good" | "Warning" | "Critical";
+}
+
+export interface OverviewMetrics {
+  total_return_percent: number;
+  monthly_return_percent: number;
+  max_drawdown_percent: number;
+  current_drawdown_percent: number;
+  win_rate_percent: number;
+  profit_factor: number;
+  avg_rr: number;
+  total_trades: number;
+}
+
+export interface EquityCurvePoint {
+  date: string;
+  equity: number;
+  balance: number;
+}
+
+export interface RiskMetrics {
+  risk_per_trade: number;
+  lot_consistency: number;
+  consecutive_losses: number;
+  largest_single_loss_percent: number;
+  margin_usage_percent: number;
+  overleveraging_flag: boolean;
+}
+
+export interface BehaviorFlag {
+  name: string;
+  detected: boolean;
+  severity: "clear" | "warning" | "detected";
+  description?: string;
+}
+
+export interface RiskStabilityData {
+  score: number;
+  metrics: RiskMetrics;
+  behavior_flags: BehaviorFlag[];
+  recommendation: string;
+}
+
+export interface AIInsight {
+  type: "success" | "warning" | "danger" | "info";
+  title: string;
+  description: string;
+  action?: string;
+}
+
+export interface ConsistencyGrade {
+  grade: string;
+  score: number;
+  monthly_consistency: number;
+  positive_weeks: number;
+  negative_weeks: number;
+  best_month: string;
+  worst_month: string;
+  std_deviation_normalized: number;
+}
+
+export interface InsightsData {
+  consistency: ConsistencyGrade;
+  insights: AIInsight[];
+}
 
 export const defaultChecklist = [
   "Checked higher timeframe",
@@ -42,22 +127,24 @@ export const defaultChecklist = [
   "Economic calendar checked",
 ];
 
-export const mockEquityCurve = [
-  { date: "Jan 1", equity: 10000, balance: 10000 },
-  { date: "Jan 5", equity: 10120, balance: 10080 },
-  { date: "Jan 10", equity: 10250, balance: 10200 },
-  { date: "Jan 15", equity: 10180, balance: 10150 },
-  { date: "Jan 20", equity: 10350, balance: 10300 },
-  { date: "Jan 22", equity: 10100, balance: 10250 },
-  { date: "Jan 25", equity: 10420, balance: 10380 },
-  { date: "Jan 28", equity: 10280, balance: 10350 },
-  { date: "Jan 30", equity: 10150, balance: 10200 },
+export const setupTypes = [
+  "Break of Structure",
+  "Order Block",
+  "Fair Value Gap",
+  "Liquidity Sweep",
+  "Supply/Demand Zone",
+  "Trend Continuation",
+  "Reversal Setup",
+  "Other",
 ];
 
-export const mockAIInsights = [
-  { type: "warning" as const, text: "Your R:R drops below 1.2 after 3 consecutive losses — consider pausing after loss streaks." },
-  { type: "danger" as const, text: "Lot size increased 2.5× after your last drawdown — signs of revenge trading detected." },
-  { type: "success" as const, text: "You perform 40% better during the London session — focus your trading window." },
-  { type: "warning" as const, text: "Avoid trading Fridays — your expectancy is negative on Fridays (-₹320 avg)." },
-  { type: "info" as const, text: "Your XAUUSD short setups have 72% win rate — this is your strongest edge." },
+export const supportedBrokers = [
+  { id: "exness", name: "Exness" },
+  { id: "icmarkets", name: "IC Markets" },
+  { id: "pepperstone", name: "Pepperstone" },
+  { id: "xm", name: "XM Global" },
+  { id: "fxtm", name: "FXTM" },
+  { id: "octafx", name: "OctaFX" },
+  { id: "fbs", name: "FBS" },
+  { id: "roboforex", name: "RoboForex" },
 ];
