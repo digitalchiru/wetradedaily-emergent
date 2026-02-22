@@ -38,6 +38,7 @@ const App = () => (
             <Route path="/broker-xray" element={<BrokerXray />} />
             <Route path="/performance-lab" element={<PerformanceLab />} />
             <Route path="/learning-hub" element={<LearningHub />} />
+            <Route path="/profile" element={<ProfilePage />} />
             
             {/* Other feature routes */}
             <Route path="/strategy-wall" element={<StrategyWall />} />
