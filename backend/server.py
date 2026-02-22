@@ -140,6 +140,8 @@ from api.v1.routes.strategy_vault import strategy_vault_router
 from api.v1.routes.performance_lab import performance_lab_router
 from api.v1.routes.dashboard import dashboard_router
 from api.v1.routes.user_profile import profile_router
+from api.v1.routes.market_data import market_router as realtime_market_router
+from api.v1.routes.websocket import ws_router, notifications_router
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
@@ -154,6 +156,9 @@ app.include_router(strategy_vault_router, prefix="/api/v1")
 app.include_router(performance_lab_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
 app.include_router(profile_router, prefix="/api/v1")
+app.include_router(realtime_market_router, prefix="/api/v1")
+app.include_router(ws_router, prefix="/api/v1")
+app.include_router(notifications_router, prefix="/api/v1")
 
 # Root endpoint
 @app.get("/api")
