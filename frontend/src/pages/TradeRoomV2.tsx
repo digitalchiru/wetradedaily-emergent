@@ -270,7 +270,9 @@ export default function TradeRoomPage() {
           {/* RIGHT PANEL: SMC Analysis */}
           {/* Mobile: Bottom sheet */}
           <div className={cn(
-            'lg:w-72 xl:w-80 flex-shrink-0 border-l border-border/30 bg-card/30',
+            'lg:w-72 xl:w-80 flex-shrink-0 border-l border-border/30',
+            // Solid background - dark theme
+            'bg-[#0d1117] lg:bg-[#0d1117]/95',
             'lg:block overflow-y-auto',
             // Mobile: slide up panel
             'fixed lg:relative inset-x-0 bottom-0 lg:inset-auto',
@@ -278,7 +280,9 @@ export default function TradeRoomPage() {
             'rounded-t-2xl lg:rounded-none',
             'max-h-[70vh] lg:max-h-none',
             showAnalysis ? 'translate-y-0' : 'translate-y-full lg:translate-y-0',
-            'z-20 lg:z-0'
+            'z-20 lg:z-0',
+            // Shadow for mobile bottom sheet
+            'shadow-[0_-4px_20px_rgba(0,0,0,0.5)] lg:shadow-none'
           )}>
             {/* Mobile drag handle */}
             <div className="lg:hidden flex justify-center py-2">
