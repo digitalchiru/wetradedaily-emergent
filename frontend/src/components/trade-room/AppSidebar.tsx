@@ -16,7 +16,8 @@ import {
   Bell,
   Settings,
   LogOut,
-  User
+  User,
+  Layers
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
