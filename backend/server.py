@@ -101,7 +101,14 @@ async def global_exception_handler(request: Request, exc: Exception):
         }
     )
 
-# Include API v1 routers
+# Include API v1 routers - import here to avoid circular imports
+from api.v1.routes.auth import auth_router
+from api.v1.routes.users import users_router
+from api.v1.routes.market import market_router
+from api.v1.routes.analytics import analytics_router
+from api.v1.routes.health import health_router
+from api.v1.routes.subscriptions import subscriptions_router
+
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(users_router, prefix="/api/v1")
