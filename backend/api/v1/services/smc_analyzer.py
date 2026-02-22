@@ -109,7 +109,9 @@ class SMCAnalyzer:
             return {"error": "Insufficient data for analysis"}
         
         if current_price is None:
-            current_price = df['close'].iloc[-1]
+            current_price = float(df['close'].iloc[-1])
+        else:
+            current_price = float(current_price)
         
         # Calculate ATR for various uses
         atr = self._calculate_atr(df)
@@ -121,13 +123,13 @@ class SMCAnalyzer:
         order_blocks = self.analyze_order_blocks(df, atr)
         premium_discount = self.analyze_premium_discount(df, current_price)
         
-        return {
-            "market_structure": asdict(structure) if structure else None,
-            "liquidity_zones": [asdict(z) for z in liquidity],
-            "fair_value_gaps": [asdict(f) for f in fvgs],
-            "order_blocks": [asdict(ob) for ob in order_blocks],
-            "premium_discount": asdict(premium_discount) if premium_discount else None,
-            "current_price": current_price,
+        result = {
+            "market_structure": convert_numpy_types(asdict(structure)) if structure else None,
+            "liquidity_zones": [convert_numpy_types(asdict(z)) for z in liquidity],
+            "fair_value_gaps": [convert_numpy_types(asdict(f)) for f in fvgs],
+            "order_blocks": [convert_numpy_types(asdict(ob)) for ob in order_blocks],
+            "premium_discount": convert_numpy_types(asdict(premium_discount)) if premium_discount else None,
+            "current_price": float(current_price),
             "analysis_time": datetime.utcnow().isoformat()
         }
     
